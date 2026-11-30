@@ -1,0 +1,16 @@
+q2=4 ruido_dir=0.02π         halla F2:   nunca  perdidas= 440  F1/F2 por min, cada 5 min:    7/0     201/0     263/0     263/0     262/0     261/0     263/0     264/0   
+q2=4 ruido_dir=0.06π         halla F2:   nunca  perdidas= 423  F1/F2 por min, cada 5 min:    6/0     194/0     262/0     258/0     261/0     261/0     259/0     261/0   
+q2=4 ruido_dir=0.12π         halla F2:   nunca  perdidas= 387  F1/F2 por min, cada 5 min:   15/0     213/0     251/0     257/0     256/0     256/0     255/0     257/0   
+q2=4 ruido_dir=0.2π          halla F2:   nunca  perdidas= 556  F1/F2 por min, cada 5 min:    0/0      45/0     209/0     234/0     237/0     236/0     237/0     237/0   
+q2=4 ruido_dir=0.3π          halla F2:   nunca  perdidas=1016  F1/F2 por min, cada 5 min:    0/0       1/0       7/0      43/0      79/0      98/0     104/0     106/0   
+q2=4 liberty=0.03            halla F2:   nunca  perdidas= 441  F1/F2 por min, cada 5 min:   12/0     185/0     252/0     254/0     258/0     257/0     251/0     258/0   
+q2=4 liberty=0.1             halla F2:   nunca  perdidas=1660  F1/F2 por min, cada 5 min:    1/0       9/0      32/0      63/0      81/0     116/0     154/0     195/0   
+q2=4 liberty=0.3             halla F2:  1151 s  perdidas=3716  F1/F2 por min, cada 5 min:    1/0       1/0       1/0       1/0       0/0       1/0       1/0       2/0   
+q2=8 ruido_dir=0.02π         halla F2:   nunca  perdidas= 440  F1/F2 por min, cada 5 min:    7/0     201/0     263/0     263/0     262/0     261/0     263/0     264/0   
+q2=8 ruido_dir=0.06π         halla F2:   nunca  perdidas= 423  F1/F2 por min, cada 5 min:    6/0     194/0     262/0     258/0     261/0     261/0     259/0     261/0   
+q2=8 ruido_dir=0.12π         halla F2:   nunca  perdidas= 387  F1/F2 por min, cada 5 min:   15/0     213/0     251/0     257/0     256/0     256/0     255/0     257/0   
+q2=8 ruido_dir=0.2π          halla F2:   nunca  perdidas= 556  F1/F2 por min, cada 5 min:    0/0      45/0     209/0     234/0     237/0     236/0     237/0     237/0   
+q2=8 ruido_dir=0.3π          halla F2:   nunca  perdidas=1016  F1/F2 por min, cada 5 min:    0/0       1/0       7/0      43/0      79/0      98/0     104/0     106/0   
+q2=8 liberty=0.03            halla F2:   nunca  perdidas= 441  F1/F2 por min, cada 5 min:   12/0     185/0     252/0     254/0     258/0     257/0     251/0     258/0   
+q2=8 liberty=0.1             halla F2:   nunca  perdidas=1660  F1/F2 por min, cada 5 min:    1/0       9/0      32/0      63/0      81/0     116/0     154/0     195/0   
+q2=8 liberty=0.3             halla F2:  1151 s  perdidas=3716  F1/F2 por min, cada 5 min:    1/0       1/0       1/0       1/0       0/0       1/0       1/0       2/0   

@@ -1,0 +1,451 @@
+# Bitácora — hormigas y "estrategia de errores"
+
+Registro de las 8 etapas. Las etapas 1 a 3 se escribieron el 2026-11-30 **antes
+de correr ninguna simulación**; no se editaron después (lo que cambió quedó
+anotado en las etapas 6 y 7).
+
+## 1. Pregunta intuitiva
+
+¿Una colonia cuyas hormigas siguen el rastro con algo de error junta más comida
+que una colonia que lo sigue perfecto?
+
+## 2. Modelo mínimo (v0, decidido sin consultar; ver justificaciones)
+
+**Ambiente.** Recinto cuadrado de lado L con paredes que reflejan. Hormiguero
+(disco de radio r_h) en el centro. Dos fuentes (discos de radio r_f) inagotables:
+la 1 a distancia d₁ con calidad q₁ (cerca, pobre), la 2 a distancia d₂ con
+calidad q₂ (lejos, rica), separadas un ángulo θ visto desde el hormiguero.
+
+**Agentes.** N hormigas puntuales off-lattice, rapidez constante v, estado =
+posición + dirección + (buscando | volviendo desde la fuente i). Sin
+interacción directa entre hormigas (sin volumen excluido).
+
+**Feromona.** Un solo campo c(x, y) en una grilla de celdas Δx, con depósito
+**aditivo** y evaporación exponencial de tasa λ. Sin difusión en v0.
+
+**Reglas.**
+1. *Buscando, sin feromona a la vista:* caminata persistente (dirección +
+   ruido chico fijo σ₀, independiente de η).
+2. *Buscando, con feromona a la vista:* K sensores a distancia r_s en un cono
+   de ±60° hacia adelante; la hormiga apunta al sensor de mayor concentración
+   (si supera un umbral c_min) y **ahí entra el ruido** (ver abajo).
+3. *Toca una fuente:* carga comida y pasa a "volviendo".
+4. *Volviendo:* camina en línea recta al hormiguero (integración de camino) y
+   deposita q_i por paso en la celda donde está.
+5. *Llega al hormiguero:* entrega q_i, y elige la dirección de salida mirando
+   la feromona en un anillo de 360° alrededor del hormiguero (misma regla del
+   máximo, mismo ruido). Sin feromona: dirección al azar.
+
+**Ruido, dos definiciones.**
+- Def. 1 (η): a la dirección elegida se le suma U[−η/2, η/2]. Idéntico a Vicsek.
+- Def. 2 (p): con probabilidad p la hormiga elige una dirección uniforme en
+  [0, 2π) en vez de la del rastro; con 1 − p sigue el rastro sin error.
+
+**Decisiones tomadas y por qué.**
+- *Depósito aditivo, no máximo.* Con máximo (AntSimulator) la concentración no
+  depende de cuántas hormigas pasan, así que no hay realimentación positiva ni
+  competencia entre rastros: no puede haber "atrapamiento".
+- *Una feromona + vuelta directa al hormiguero, no dos campos.* Las hormigas
+  reales integran camino; saca un campo entero, su tasa de evaporación y su
+  depósito (tres parámetros menos). Costo: con vuelta perfecta no existen
+  hormigas perdidas (afecta al subtema 1, no a la pregunta principal).
+- *Elección en anillo al salir.* Sin esto, la hormiga que vuelve de la fuente 1
+  y da media vuelta nunca ve el rastro a la 2 (queda fuera del cono): no habría
+  reclutamiento entre rastros, solo fidelidad a "mi" fuente. La decisión
+  colectiva ocurre en el hormiguero.
+- *Sensores fijos, no 32 muestras al azar.* El muestreo al azar de AntSimulator
+  mete un ruido propio que no controla η.
+- *Def. 2 = "dirección al azar", no "mantener dirección".* Sobre un rastro
+  recto, mantener la dirección es seguir el rastro: p no haría nada.
+- *El ruido η NO afecta la caminata sin feromona.* Así la exploración inicial
+  existe también con η = 0.
+
+## 3. Hipótesis (antes de correr)
+
+Del planteo original:
+- **H1.** La recolección R(η) con dos fuentes tiene un máximo en un ruido
+  intermedio.
+- **H2.** Con una sola fuente R(η) es monótona decreciente.
+- **H3.** χ = N·Var(Φ) tiene un máximo y cae cerca del ruido que maximiza R.
+
+Predicciones mías al cuestionar el planteo (también a contrastar):
+- **P1. Condición de no trivialidad.** Por hormiga, la fuente i rinde
+  q_i·v/(2d_i). Para que la rica convenga hace falta q₂/d₂ > q₁/d₁. La
+  concentración de un rastro es ∝ n_i·q_i/d_i y la probabilidad de descubrir una
+  fuente al azar es ∝ 1/d_i, así que la rica gana "sola" si
+  q₂/d₂² ≳ q₁/d₁². La ventana interesante sería
+  **d₂/d₁ < q₂/q₁ < (d₂/d₁)²**. Fuera de ella espero que no haya máximo.
+- **P2.** Con la regla del máximo, el rastro más débil no recibe ningún
+  seguidor salvo por error. A η = 0 espero atrapamiento, pero el resultado va a
+  depender de la carrera inicial de descubrimiento (mucha varianza entre
+  realizaciones).
+- **P3.** Con la def. 1 (uniforme de ancho η) el error solo puede llevar una
+  hormiga al otro rastro si η/2 ≳ θ: espero un umbral que depende del ángulo θ
+  entre fuentes, es decir, de la geometría. Con la def. 2 la fuga al otro
+  rastro existe para todo p > 0 y la curva debería ser suave. Si P3 se cumple,
+  es un argumento fuerte contra la def. 1.
+- **P4.** El ruido necesario para mudar la colonia puede ser tan alto que lo
+  ganado por mudarse se pierda en hormigas que no siguen nada. Si pasa, el
+  máximo va a ser bajo o inexistente y H1 no se sostiene tal cual.
+- **P5.** Con η = 2π en la def. 1 la hormiga dentro de la feromona hace una
+  caminata difusiva de paso corto: la recolección puede caer **por debajo** del
+  piso sin feromona. Con p = 1 en la def. 2 cae exactamente al piso.
+
+---
+
+## 4. Simulación
+
+Prototipo en `hormigas.py` (motor), `barrido.py` (grilla en paralelo),
+`exp1.py`, `exp2.py`, `exp3.py` (experimentos), `figuras.py`, `foto.py`.
+Parámetros base: N = 200, L = 100, v = 1, Δt = 1, Δx = 1, d₁ = 15, d₂ = 30,
+q₁ = 1, r_f = r_h = r_s = 3, λ = 0,01, c_min = 0,05, cono ±60° con 7 sensores,
+θ = 90°. T = 24000 pasos; ventana estacionaria = último 40 %. 6 realizaciones
+por punto (4 en `exp3`). Barras = error estándar de la media entre
+realizaciones, como en el TP2.
+
+Cambios al modelo v0 hechos **después** de las primeras corridas (y por qué):
+
+1. **La hormiga ve la comida a distancia r_s y va directo.** Sin esto, a ruido
+   cero el rastro derivaba hasta quedar tangente a la fuente y en 1 de 4
+   realizaciones la colonia entera perdía la fuente. Era un defecto del
+   modelo, no un efecto del ruido (`chequeo0.py`: 8 de 8 estables después).
+2. **Protocolo dinámico: la fuente rica aparece en t = 4000**, cuando la
+   colonia ya explota la pobre. Con las dos fuentes desde t = 0 el resultado a
+   ruido cero lo decide la carrera inicial de descubrimiento (P2): con
+   q₂/q₁ = 6 la rica gana sola en 3 a 5 de 6 realizaciones y no queda nada
+   para que el ruido arregle. Es el diseño de Dussutour et al. (2009).
+3. **Dónde actúa el ruido** pasó a ser una variante: en todo el rastro
+   ("todo") o solo al elegir la salida del hormiguero ("salida").
+
+## 5. Medición
+
+Rendimiento por hormiga medido: τ₁ ≈ 19 pasos ida y vuelta a la pobre,
+τ₂ ≈ 49 a la rica. La ventaja real de la rica es a = (q₂/τ₂)/(q₁/τ₁) ≈
+0,39·q₂/q₁: **1,55 / 2,3 / 4,65** para q₂/q₁ = 4 / 6 / 12. (Ojo: no es
+q₂d₁/q₁d₂, porque los radios de fuente y hormiguero acortan el camino.)
+
+Recolección R, protocolo dinámico. R(0) = 10,53 en todos los casos (colonia
+atrapada, Φ = 0 en 6 de 6). Piso sin feromona = 1,65 (q₂/q₁ = 6).
+
+| q₂/q₁ (a) | ruido en | def. 1 (η): mejor R con Φ>0,5 | def. 2 (p): mejor R con Φ>0,5 | ¿supera R(0)? |
+|---|---|---|---|---|
+| 4 (1,55) | todo | 1,66 (η=2,5) | 1,54 (p=0,2) | no / no |
+| 4 (1,55) | salida | 6,67 (η=2) | 4,59 (p=0,6) | no / no |
+| 6 (2,3) | todo | 7,30 (η=2) | 3,01 (p=0,15) | no / no |
+| 6 (2,3) | salida | **11,44** (η=2) | 9,61 (p=0,4) | sí, +9 % / no |
+| 12 (4,65) | todo | **14,07** (η=2) | 9,37 (p=0,1) | sí, +34 % / no |
+| 12 (4,65) | salida | **22,42** (η=2) | **23,07** (p=0,3) | sí, ×2,1 / sí, ×2,2 |
+
+Otras mediciones:
+- **Φ** salta de ≈0 a 0,75–0,9 en un umbral de ruido y después baja hacia 0,5.
+  En el umbral las realizaciones son bimodales (unas en 0,1, otras en 0,9):
+  figuras `fig2_phi_chi.png`, `fig2b_phi_chi_Q12.png`.
+- **Umbral con la def. 1:** η ≈ 2 rad para q₂/q₁ = 4, 6 y 12, para "todo" y
+  "salida", y para θ = 90° y 180°. No se mueve con nada de lo que varié.
+- **Umbral con la def. 2 ("salida"):** p ≈ 0,5 / 0,3 / 0,17 para q₂/q₁ =
+  4 / 6 / 12. Baja cuando la rica es mejor. Con θ = 180° queda igual.
+- **χ = N·Var temporal de Φ:** no tiene máximo; crece monótona con el ruido.
+- **N·Var de Φ entre realizaciones:** sí tiene un pico, en el umbral.
+- **Control con una fuente:** R decrece siempre (0 de 4 variantes con máximo).
+- **Protocolo estático** (ambas fuentes desde t = 0, q₂/q₁ = 6): R medio no
+  tiene máximo interior; el ruido baja el promedio pero elimina las
+  realizaciones atrapadas (peor caso 10,5 → 16,2 con p = 0,15 al salir).
+- **Elección proporcional** en el hormiguero (Deneubourg, P ∝ (k + c)², k =
+  0,5), def. 2 al salir: máximo con q₂/q₁ = 4 (13,95 en p = 0,05, +39 %) y con
+  6 (20,78 en p = 0,05, ×2,1; 85 % del óptimo teórico N·q₂/τ₂ = 24,5).
+  A p = 0 sigue atrapada (4 de 4). Figura `fig5_variantes.png`.
+
+## 6. Contraste con la hipótesis
+
+- **H1 (máximo de R a ruido intermedio): se cumple solo con condiciones.**
+  Hace falta (i) que la colonia esté atrapada en la pobre —garantizado solo en
+  el protocolo dinámico— y (ii) que la ventaja a de la rica supere un umbral
+  que depende de la regla de elección: entre 2,3 y 4,65 con la regla del
+  máximo y def. 2; por debajo de 1,55 con la regla proporcional. Además la
+  curva no es una loma suave: baja, salta hacia arriba en el umbral de mudanza
+  y vuelve a bajar. El máximo está pegado al salto.
+- **H2 (una fuente: el ruido siempre perjudica): se cumple** en las 4
+  variantes.
+- **H3 (pico de χ cerca del óptimo): no se cumple** con la definición del TP2.
+  La mudanza es brusca y no vuelve atrás, así que dentro de una realización Φ
+  no fluctúa entre estados. Lo que sí tiene pico en el umbral es la varianza
+  entre realizaciones.
+- **P1 (ventana d₂/d₁ < q₂/q₁ < (d₂/d₁)²): parcialmente.** La mitad de arriba
+  se ve: con q₂/q₁ = 6 > 4 y fuentes desde t = 0 la rica gana sola casi
+  siempre. No barrí valores dentro de la ventana en el protocolo estático.
+- **P2 (a η = 0 manda la carrera inicial): se cumple** en el estático.
+- **P3 (el umbral de la def. 1 depende de θ): refutada como la escribí.** El
+  umbral η ≈ 2 no cambió entre θ = 90° y 180°. Lo fija el **cono de los
+  sensores**: η/2 ≈ 1 rad ≈ 60°. Con error menor al cono la hormiga recupera
+  el rastro y el ruido no hace nada (meseta); con error mayor lo pierde. El
+  control con una fuente colapsa en el mismo η. La objeción a la def. 1 se
+  mantiene, por otra razón: su umbral es un parámetro del sensor.
+- **P4 (el ruido necesario para mudarse puede costar más de lo que rinde): se
+  cumple** con la regla del máximo y a ≤ 2,3.
+- **P5:** con ruido en todo el rastro, R cae por debajo del piso sin feromona
+  con las **dos** definiciones (0,86 contra 1,65). Me equivoqué en la parte de
+  la def. 2: con p = 1 la hormiga dentro de la feromona también difunde.
+
+## 7. Modificación
+
+Ya hechas: protocolo dinámico, ruido solo en la salida, θ = 180°, elección
+proporcional, tres calidades (ver etapas 4 y 5).
+
+Qué explica el costo del ruido: una hormiga que yerra pasa a explorar un
+recinto grande y tarda en volver. Con p = 0,2 al salir, R cae a la mitad sin
+que nadie se haya mudado. Ese costo depende del tamaño del recinto L.
+
+Qué explica el umbral con la regla del máximo: el rastro débil no recibe a
+nadie salvo por error, así que la mudanza ocurre recién cuando los errores
+solos lo hacen más fuerte que el rastro establecido. Estimación: el rastro 2
+supera al 1 cuando p·π₂·q₂ ≳ (1 − p)·q₁, o sea **p_c ≈ 1/(1 + π₂·q₂/q₁)**, con
+π₂ la fracción de hormigas erradas que terminan en la rica. Con π₂ = 0,4 da
+0,38 / 0,29 / 0,17 contra 0,5 / 0,3 / 0,17 medidos. π₂ está ajustado, no
+medido por separado.
+
+No se llegó a hacer: dependencia con N, λ, L y el horizonte T; grilla fina
+cerca del umbral; d₂/d₁ distinto de 2; reescalar distancia y rapidez a la
+vez; elección proporcional con ruido en todo el rastro y con def. 1; tiempo de
+mudanza contra ruido (está calculado en `resumen` pero no lo analicé).
+
+## 8. Generalización
+
+El error individual solo paga cuando hay algo que descubrir y la colonia no lo
+descubre sola: sirve para **escapar** de una decisión colectiva que quedó
+vieja, no para explotar mejor una decisión buena. Cuánto error hace falta lo
+fija la rigidez de la regla de elección (máximo: mucho; proporcional: poco), y
+si conviene lo fija la comparación entre lo que rinde la fuente nueva y el
+tiempo que pierde una hormiga errada en volver. Con una sola fuente no hay
+nada que ganar y el ruido solo resta.
+
+---
+
+## Subtemas (sondeo, no resultados)
+
+**1. Hormigas perdidas.** Con vuelta directa al hormiguero nadie se pierde
+para siempre; la "perdida" es la que erró y está explorando. Su fracción es
+exactamente el costo del ruido de la etapa 7. Para contar: "tiempo sin pasar
+por el hormiguero mayor que k viajes" es mejor que "cruzó el borde", porque no
+depende de L en la definición (aunque el valor sí depende de L). Para que
+haya perdidas de verdad hace falta sacar la integración de camino y agregar la
+feromona "a casa": es otro modelo. No lo construí.
+
+**2. Espirales de la muerte.** `espiral.py`: una feromona que todas depositan
+y siguen, sin hormiguero ni comida, recinto periódico, 108 corridas. Aparecen
+molinos reales (toda la colonia en un anillo cerrado, `fig6_espiral.png`) en 3
+de 54 corridas con η entre 0,1 y 0,4, y en ninguna de las 18 con η = 0, donde
+se forman carriles rectos que dan la vuelta al recinto periódico. El radio
+del anillo es del orden del lado del recinto. Mi medida de "girando" da falsos
+positivos con η = 1,5 (el ruido solo acumula giro). Conclusión del sondeo: se
+puede replicar con reglas mínimas, pero es raro (≈5 %), todo-o-nada, y su
+tamaño lo fija la geometría (recinto y sensores). No confirma la idea de que
+la espiral sea "el extremo de seguir demasiado bien": no apareció a η = 0.
+
+## Bibliografía: qué se verificó
+
+Verificado contra Crossref/PubMed (autores, año, revista, páginas) y con el
+abstract leído:
+- Dussutour, Beekman, Nicolis, Meyer (2009), Proc. R. Soc. B 276:4353-4361.
+  *Pheidole megacephala* elige la mejor fuente aunque el ambiente cambie; un
+  modelo estocástico muestra que el ruido cumple un rol funcional.
+- Beekman, Sumpter, Ratnieks (2001), PNAS 98:9703-9706. Transición de primer
+  orden con histéresis entre forrajeo desorganizado y organizado según el
+  tamaño de la colonia.
+- Nicolis, Deneubourg (1999), J. Theor. Biol. 198:575-592. Competencia entre
+  rastros, diagrama de bifurcación. **No trata de ruido óptimo.**
+- Shiraishi et al. (2019), J. Theor. Biol. 465:7-16. En simulación, la mezcla
+  óptima de hormigas deterministas y estocásticas depende del ambiente. Es un
+  óptimo de distribución, no de un único nivel de ruido.
+- Couzin et al. (2002), J. Theor. Biol. 218:1-11; Couzin, Franks (2003), Proc.
+  R. Soc. B 270:139-146; Delsuc (2003), PLoS Biol. 1:e37; D'Orsogna et al.
+  (2006), PRL 96:104302; Calovi et al. (2014), New J. Phys. 16:015026;
+  Schneirla (1944), Am. Mus. Novitates 1253. Los abstracts de Couzin 2002 y
+  D'Orsogna 2006 no nombran "milling"; Calovi 2014 sí.
+
+Existen (datos bibliográficos verificados) pero **no pude leer el contenido**:
+- Deneubourg, Pasteels, Verhaeghe (1983), J. Theor. Biol. 105:259-271.
+- Deneubourg, Aron, Goss, Pasteels (1990), J. Insect Behav. 3:159-168. La forma
+  (k + A)ⁿ/((k + A)ⁿ + (k + B)ⁿ) con n ≈ 2 la confirma una fuente secundaria
+  (Perna et al., arXiv:1201.5827). **k ≈ 20 no está verificado.**
+- Beckers, Deneubourg, Goss, Pasteels (1990), Insectes Sociaux 37:258-267. No
+  pude confirmar en la fuente que *Lasius niger* quede atrapada en la pobre.
+- Meyer, Beekman, Dussutour (2008), LNCS 5040:415-425.
+
+Ningún abstract leído afirma una curva de recolección con pico en un ruido
+intermedio. No cites esa frase como resultado publicado.
+
+AntSimulator (rama master, MIT): confirmado depósito por máximo, evaporación
+lineal, sin difusión, 32 muestras, `liberty_coef` corta el muestreo. Dos
+correcciones a tu lectura: el cono es de ±45° (no ±90°) y el ruido angular
+±0,02π se suma siempre, no solo cuando no hay marcador.
+
+---
+
+## Agregado después de la primera devolución (2026-11-30)
+
+**Criterio para t₀** (`estacionario.py`, `fig7_estacionario.png`). Con una
+sola fuente, R(t) entra en su banda estacionaria en t_est = 2050 ± 260 pasos a
+p = 0 (8 realizaciones, máximo 2500). Con p = 0,05 y 0,3 la mediana es 500 y
+200 pasos; los dos valores altos de cada grupo (2000–5200) son excursiones de
+3σ, no rastro sin formar. t₀ = 4000 ≈ 2·t_est(p = 0).
+
+**Animaciones** (`anim.py`, carpeta `animaciones/`): cuatro casos, con Φ(t) y
+R(t) al costado.
+
+**Lo que las animaciones mostraron y las curvas no.** Con la regla del máximo
+y p = 0,3 (caso B), antes de que aparezca la fuente rica la colonia **no está
+organizada sobre la pobre**: R ≈ 1,5 contra 10,5 a p = 0, y casi todas las
+hormigas están dispersas explorando. Cuando aparece la rica, Φ salta en unos
+200 pasos porque ya hay exploradoras por todos lados. O sea: en ese punto no
+se ve "una colonia atrapada que escapa", se ve una colonia mayormente
+desordenada que encuentra algo mejor. El máximo de R contra R(0) es real,
+pero el mecanismo no es el que tenía en mente la pregunta.
+
+Por qué pasa: una hormiga que yerra tarda ≈ 420 pasos en reencontrar el rastro
+corto a la pobre (≈ 22 viajes), así que con p = 0,3 solo el 13 % está en el
+rastro. El rastro a la rica es 2,7 veces más largo, se reencuentra antes, y
+cada viaje dura más (menos decisiones por unidad de tiempo): ahí el 47 % está
+en el rastro con el mismo p. La fuente lejana tolera mejor el ruido, y eso
+infla el máximo sin tener que ver con descubrir.
+
+Con la regla proporcional y p = 0,05 (caso D) la imagen se parece más a la
+idea original: hay rastro firme a la pobre, la mudanza tarda unos 800 pasos y
+termina con Φ = 0,98. Aun así, antes de la mudanza R ≈ 5: la mitad de la
+colonia ya está explorando.
+
+Consecuencia: el costo del error está dominado por cuánto tarda en volver una
+hormiga errada, que depende del tamaño del recinto. Una regla que lo acotaría
+sin depender de L: la exploradora que no encuentra nada en un tiempo τ_g
+vuelve al hormiguero (ya se supone que sabe volver). No está probada.
+
+---
+
+## Motor v2: reglas de AntSimulator y escalas en metros (2026-11-30, segunda devolución)
+
+Motivo: en el prototipo v1 las hormigas quedaban demasiado dispersas. Leí
+`ant.hpp`, `worker.hpp`, `ant_updater.hpp`, `direction.hpp`, `world_grid.hpp`,
+`colony.hpp` y `config.hpp` completos y reescribí el motor (`motor2.py`).
+
+**Qué tenía mal el v1 respecto de AntSimulator** (y por eso se dispersaba):
+1. La exploradora caminaba casi recta. En AntSimulator, sin marcadores, cada
+   0,25 s apunta a un punto al azar del cono de ±45°: es un zigzag que se
+   queda más cerca del hormiguero.
+2. No había feromona "a casa" ni reloj interno. En AntSimulator la intensidad
+   del marcador es I₀·e^(−0,05·t), con t = tiempo desde que salió del
+   hormiguero o de la comida; seguir el máximo lleva al origen.
+3. No había autonomía. En AntSimulator, a los 225 s sin pasar por el
+   hormiguero ni por comida la hormiga vuelve a "recargar"; a los 300 s se la
+   retira y reaparece en el hormiguero. Es lo que impide la dispersión.
+4. El ruido era otro. El de AntSimulator es ±0,02π cada 0,25 s más el corte
+   del muestreo (`liberty`, 0,1–1 % por muestra): la hormiga casi nunca
+   abandona un rastro.
+
+**Escala.** 1 cm = 4,7 px de AntSimulator (media hormiga). Con eso v = 8,5
+cm/s, alcance del muestreo 8,5 cm, hormiguero de 4,3 cm de radio, celda 1 cm.
+Tus números (hormiga 1 cm de radio, fuente 10 cm de radio a 3 m) equivalen a
+una fuente a 1400 px en el mundo de 1920 px de AntSimulator. Recinto 8 m × 8 m,
+hormiguero en (1,5; 1,5), N = 300, Δt = 0,05 s.
+
+**Agregados que no son de AntSimulator:** calidad q de la fuente (multiplica
+el marcador a comida y la comida entregada), fuente 2 que aparece en t₀,
+fuentes inagotables, y `p_expl` (probabilidad de salir como exploradora).
+
+**Resultados (una semilla cada uno; `prueba2.py`, `prueba2b/c/d.py`):**
+- *Una fuente a 3 m:* primer hallazgo a los 120 s. A los 8 min toda la
+  colonia está en el rastro: ≈150 de ida y ≈150 de vuelta, ≈260 entregas por
+  minuto (300 hormigas / 70 s de ida y vuelta = 257). Nadie queda disperso.
+- *Pérdidas:* ≈400 reapariciones por salir del recinto en los primeros 8 min
+  (el hormiguero está a 1,5 m de dos paredes), y 37 por autonomía. Después,
+  casi ninguna.
+- *Fuente 2 a 6 m, aparece en t = 540 s:* **no la descubre nadie en 30 min
+  simulados**, con q₂/q₁ = 1, 4 o 12. La colonia queda atrapada del todo.
+- *Subiendo el ruido angular* (0,06π a 0,3π) *o `liberty`* (0,03 a 0,3):
+  tampoco la descubren. Con 0,3π o `liberty` 0,1 el rastro a la fuente 1 se
+  degrada o tarda mucho en formarse; con `liberty` 0,3 la colonia casi no
+  junta nada. O sea: en este modelo el ruido rompe el rastro antes de servir
+  para explorar.
+- *Con exploradoras a propósito* (p_expl = 0,01 / 0,05 / 0,2): la recolección
+  baja a 246 / 200 / 112 por minuto y la fuente 2 recién se toca a los 1861 s
+  con p_expl = 0,2, sin ninguna entrega.
+
+**Lectura.** Con una autonomía de 300 s y caminata en zigzag, una fuente a 6 m
+queda fuera del radio de exploración. La fuente 1 a 3 m ya está cerca del
+límite (primer hallazgo a los 120 s con 300 hormigas). El problema dejó de ser
+el ruido y pasó a ser la geometría: con d₁ = 3 m y d₂ = 2·d₁ no hay nada que
+el ruido pueda descubrir.
+
+Otra diferencia de fondo con el v1: acá el depósito es por máximo, así que un
+rastro no se refuerza con más hormigas. Lo que compite en el hormiguero es
+q·e^(−k·τ): la fuente 2 le gana a la 1 solo si q₂/q₁ > e^(k(d₂−d₁)/v) ≈ 5,8.
+No lo llegué a ver en simulación porque la fuente 2 nunca se descubrió.
+
+**Videos** (`video2.py`): `animaciones/v2_una_fuente.mp4` (3 min, ×3) y
+`animaciones/v2_dos_fuentes.mp4` (3 min, ×6, la fuente 2 aparece en t = 540 s
+con q₂/q₁ = 8). Los videos del prototipo viejo quedaron en `animaciones/v1/`.
+
+---
+
+## Motor v2 con fuentes cercanas: d₁ = 1,5 m, d₂ = 3 m (2026-11-30, tercera devolución)
+
+Recinto 5 m × 5 m, hormiguero en (1,5; 1,5), N = 300, θ = 90°. El resto igual
+que AntSimulator. Scripts: `cerca1.py`, `cerca2.py`, `cerca3.py`,
+`fig_cerca3.py`, `videos3.sh`.
+
+**Hipótesis escritas antes del barrido** (a partir de la cuenta del máximo):
+en el hormiguero compiten q·e^(−k·τ), así que la fuente 2 debería ganar solo
+si q₂/q₁ > e^(k(d₂−d₁)/v) = e^(0,05·17,6) ≈ 2,4. Predicción: con q₂/q₁ = 2 la
+colonia no se muda aunque descubra la fuente 2; con 4 y 8 sí.
+
+**Formación del rastro** (4 semillas): primer hallazgo entre 19 y 31 s; a los
+4–8 min la colonia entrega 550–557 cargas por minuto y no cambia más. Se fijó
+t₀ = 480 s para la aparición de la fuente 2.
+
+**Con el ruido original de AntSimulator** (4 semillas, 40 min): la fuente 2
+se descubre en 2 de 4, recién a los 1506 y 1726 s, y la colonia no se muda con
+ningún q₂ (0 a 1 entrega por minuto desde la fuente 2).
+
+**Subiendo las perillas propias de AntSimulator** (q₂/q₁ = 8, 3 semillas):
+ruido angular 0,06π / 0,12π / 0,2π y `liberty` 0,03 / 0,1. Ninguna mudanza en
+40 min; la recolección baja de 555 a ≈540 / 508 / 492.
+
+**Con probabilidad p de salir como exploradora** (agregado mío; 4 semillas,
+60 min, R = comida por minuto en los últimos 10 min). Figura
+`fig8_v2_recoleccion.png`, tabla `datos/cerca3_tabla.txt`.
+
+| p | una fuente | q₂/q₁ = 2 | q₂/q₁ = 4 | q₂/q₁ = 8 |
+|---|---|---|---|---|
+| 0 | 554 | 555 | 555 | 583 |
+| 0,005 | 530 | 532 | 538 | 1172 |
+| 0,01 | 515 | 514 | 527 | 1295 |
+| 0,02 | 466 | 465 | **797** | **1673** |
+| 0,05 | 389 | 405 | 756 | 1578 |
+| 0,1 | 289 | 326 | 592 | 1371 |
+| 0,2 | 184 | 226 | 402 | 906 |
+| 0,3 | 132 | 168 | 325 | 575 |
+
+- **Una fuente:** R decrece siempre con p.
+- **q₂/q₁ = 2:** sin máximo; Φ no pasa de 0,3. Coincide con la predicción.
+- **q₂/q₁ = 4:** máximo en p = 0,02 (+44 % sobre p = 0).
+- **q₂/q₁ = 8:** máximo en p = 0,02 (×2,9 sobre p = 0).
+- A p = 0 la colonia queda atrapada (Φ ≤ 0,04 en las 12 corridas).
+
+**Lo que no cierra todavía.**
+- A los 60 min muchas corridas siguen en plena mudanza: con q₂/q₁ = 8 y p
+  entre 0,005 y 0,02 hay semillas con Φ = 0,99 y otras con Φ = 0,00–0,19. El
+  valor de R y la posición del máximo dependen del horizonte de 60 min. El
+  tiempo de mudanza, cuando ocurre, va de 14 a 59 min.
+- Solo 4 semillas; las barras a p chico son grandes (±250–380 con q₂/q₁ = 8).
+- No barrí N, la autonomía, k ni θ. Con θ = 90° el rastro a la fuente 2 se
+  une al de la fuente 1 cerca del hormiguero (se ve en el video); con otro
+  ángulo puede cambiar.
+- p es un agregado mío: AntSimulator no tiene exploradoras. Sus perillas de
+  ruido no producen mudanza en este escenario.
+- Las reapariciones (hormigas que salen del recinto o agotan la autonomía)
+  suben de ≈200 a ≈3900 por hora entre p = 0 y p = 0,3: es el observable de
+  "hormigas perdidas" y sale gratis.
+
+**Videos** (1080p en `animaciones/`, copias de 720p en `animaciones/liviano/`):
+- `v3_una_fuente_lento.mp4`: una fuente a 1,5 m, ×3, de t = 0 a 9 min.
+- `v3_mudanza_completa.mp4`: q₂/q₁ = 8, p = 0,02, ×9, de t = 0 a 27 min.
+- `v3_mudanza_lenta.mp4`: el mismo caso, ×3, de t = 9:20 a 18:20.
+Los de 3 m y 6 m quedaron en `animaciones/v2_lejos/`.

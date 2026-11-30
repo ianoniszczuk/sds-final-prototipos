@@ -1,0 +1,6 @@
+q2=4 p_expl=0.01             halla F2:   nunca  perdidas= 564  F1/F2 por min, cada 5 min:    4/0     196/0     242/0     248/0     244/0     248/0     248/0     246/0   
+q2=4 p_expl=0.05             halla F2:   nunca  perdidas= 921  F1/F2 por min, cada 5 min:    4/0     186/0     217/0     213/0     206/0     195/0     199/0     200/0   
+q2=4 p_expl=0.2              halla F2:  1861 s  perdidas=1771  F1/F2 por min, cada 5 min:    6/0     131/0     128/0     109/0     115/0     125/0     110/0     112/0   
+q2=8 p_expl=0.01             halla F2:   nunca  perdidas= 564  F1/F2 por min, cada 5 min:    4/0     196/0     242/0     248/0     244/0     248/0     248/0     246/0   
+q2=8 p_expl=0.05             halla F2:   nunca  perdidas= 921  F1/F2 por min, cada 5 min:    4/0     186/0     217/0     213/0     206/0     195/0     199/0     200/0   
+q2=8 p_expl=0.2              halla F2:  1861 s  perdidas=1771  F1/F2 por min, cada 5 min:    6/0     131/0     128/0     109/0     115/0     125/0     110/0     112/0   
