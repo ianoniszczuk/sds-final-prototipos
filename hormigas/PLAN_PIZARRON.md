@@ -1,4 +1,4 @@
-# Plan para el pizarrón — hormigas y estrategia de errores
+# Plan para el pizarrón — hormigas y probabilidad de explorar
 
 Versión para el motor v2 (reglas de AntSimulator, en metros). Reemplaza al
 plan del prototipo v1.
@@ -70,19 +70,25 @@ debilita el marcador en el tramo extra); autonomía·v/d₂ = 8,5.
 ## 4. Observables
 
 - **Φ** = entregas desde F2 / entregas totales (parámetro de orden).
-- **R** = comida por minuto (entregas × calidad) en el estacionario.
+- **Comida acumulada** en todo el horizonte (entregas × calidad). Es la medida
+  principal: incluye el costo de tardar en mudarse.
+- **R final** = comida por minuto al final de la corrida.
 - **Tiempo de mudanza:** primer minuto desde el que Φ > 0,5 sostenido.
 - **Hormigas perdidas por hora** (reapariciones).
 - Control: **una sola fuente**. Referencia: p = 0.
 
-## 5. Conclusión esperada (vista en el prototipo, 4 semillas)
+## 5. Conclusión esperada (vista en el prototipo, 10 semillas, 120 min)
 
-1. Con p = 0 la colonia queda atrapada en F1 (Φ ≈ 0).
+1. Con p = 0 la colonia queda atrapada en F1 (0 de 20 corridas mudadas a los
+   60 min).
 2. La colonia se muda solo si q₂/q₁ > e^(k(d₂−d₁)/v) ≈ 2,4: no con 2, sí con
    4 y 8.
-3. Cuando se muda, R(p) tiene un máximo en p ≈ 0,02: +44 % con q₂/q₁ = 4 y
-   ×2,9 con 8.
-4. Con una sola fuente R(p) decrece siempre.
+3. La comida acumulada tiene un máximo en p ≈ 0,02: +32 % con q₂/q₁ = 4 y
+   ×2,5 con 8.
+4. El tiempo de mudanza baja con p (de 48 a 16 min con q₂/q₁ = 8) y la
+   recolección una vez mudada también baja con p: de ese compromiso sale el
+   máximo.
+5. Con una sola fuente explorar siempre resta.
 
 ## Metodologías de la materia
 
@@ -90,7 +96,15 @@ Autómata off-lattice con rapidez constante y ruido angular (Vicsek, TP2);
 grilla de celdas para los campos (misma idea que el cell index method); paso
 temporal fijo; parámetro de orden, estacionario y barras entre realizaciones.
 
+## Decidido
+
+- El parámetro de control es **p, la probabilidad de explorar** (decidido el
+  2026-11-30). En el pizarrón se dice "probabilidad de explorar", no "ruido"
+  ni "error": p no es el ruido angular de AntSimulator, es una regla agregada.
+- Por qué no el ruido angular: se probó subirlo hasta degradar el rastro y la
+  colonia no se mudó (ver `BITACORA.md`). Conviene tener ese resultado a mano
+  si preguntan.
+
 ## Pendiente antes del pizarrón
 
-- Más semillas y corridas más largas: a los 60 min varias siguen en mudanza.
-- Decidir si p (que no es de AntSimulator) queda como el "ruido" del trabajo.
+- Elegir la redacción de la pregunta (A, B o C, arriba).

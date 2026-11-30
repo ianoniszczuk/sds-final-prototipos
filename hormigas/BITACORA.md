@@ -449,3 +449,54 @@ ruido angular 0,06π / 0,12π / 0,2π y `liberty` 0,03 / 0,1. Ninguna mudanza en
 - `v3_mudanza_completa.mp4`: q₂/q₁ = 8, p = 0,02, ×9, de t = 0 a 27 min.
 - `v3_mudanza_lenta.mp4`: el mismo caso, ×3, de t = 9:20 a 18:20.
 Los de 3 m y 6 m quedaron en `animaciones/v2_lejos/`.
+
+---
+
+## Confirmación del máximo: 10 semillas, 120 min simulados (2026-11-30)
+
+`cerca4.py`, `fig_cerca4.py`, tabla `datos/cerca4_tabla.txt`, figura
+`fig9_v2_confirmacion.png`. Misma geometría (1,5 m y 3 m), q₂/q₁ = 4 y 8,
+p ∈ {0; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2}, 140 corridas.
+
+Tres medidas: R final (comida por minuto en los últimos 10 min) a los 60 y a
+los 120 min, y comida acumulada (media por minuto en los 120 min completos).
+
+| p | q=4: R 60 | q=4: R 120 | q=4: acum. | q=8: R 60 | q=8: R 120 | q=8: acum. |
+|---|---|---|---|---|---|---|
+| 0 | 555 ± 0 | 554 ± 0 | 544 ± 0 | 566 ± 11 | 703 ± 148 | 588 ± 44 |
+| 0,005 | 584 ± 36 | 822 ± 79 | 618 ± 34 | 1232 ± 237 | 1969 ± 80 | 1260 ± 127 |
+| 0,01 | 577 ± 37 | **925 ± 43** | 662 ± 27 | 1341 ± 200 | **2000 ± 6** | 1294 ± 95 |
+| 0,02 | **751 ± 51** | **926 ± 22** | **716 ± 23** | **1637 ± 139** | 1889 ± 38 | **1466 ± 69** |
+| 0,05 | 713 ± 22 | 735 ± 20 | 635 ± 12 | 1543 ± 58 | 1666 ± 26 | 1341 ± 46 |
+| 0,1 | 580 ± 12 | 605 ± 16 | 524 ± 5 | 1390 ± 22 | 1423 ± 32 | 1193 ± 30 |
+| 0,2 | 398 ± 7 | 404 ± 8 | 368 ± 6 | 891 ± 32 | 931 ± 30 | 800 ± 25 |
+
+(± = error estándar de la media entre 10 semillas.)
+
+**Qué se confirma.**
+- El máximo existe con las tres medidas y con las dos calidades, fuera de las
+  barras de error. Comida acumulada en 120 min: +32 % con q₂/q₁ = 4 y ×2,5
+  con q₂/q₁ = 8, las dos en p = 0,02.
+- A p = 0 la colonia queda atrapada: 0 de 20 corridas mudadas a los 60 min; a
+  los 120 min, 1 de 10 con q₂/q₁ = 8 (descubrimiento espontáneo en el minuto
+  95) y 0 de 10 con q₂/q₁ = 4.
+- A los 120 min se mudaron 9–10 de 10 corridas con q₂/q₁ = 8 para todo p > 0,
+  y 6 a 9 de 10 con q₂/q₁ = 4 para p entre 0,005 y 0,1.
+
+**Qué cambia respecto de la corrida de 4 semillas.**
+- **El máximo de R final se corre hacia p más chico cuando el horizonte es más
+  largo:** con q₂/q₁ = 8 está en p = 0,02 a los 60 min y en p = 0,005–0,01 a
+  los 120 min. Tiene sentido: una vez mudada, la colonia rinde más cuanto
+  menos explora; explorar poco solo demora la mudanza. Con tiempo infinito el
+  óptimo de R final tendería a p → 0⁺.
+- Por eso la medida honesta es la **comida acumulada**, que incluye el costo
+  de tardar: su máximo queda en p = 0,02 con las dos calidades.
+- **Tiempo de mudanza** (mediana desde que aparece F2, q₂/q₁ = 8): 48 / 44 /
+  24 / 16 / 19 / 16 min para p = 0,005 / 0,01 / 0,02 / 0,05 / 0,1 / 0,2. Baja
+  con p y se satura en ≈16 min. Con q₂/q₁ = 4: 87 / 75 / 48 / 38 / 46 / 30.
+
+**Sigue sin comprobar:** otros N, autonomía, k y θ; q₂/q₁ = 2 con 10 semillas
+(quedó con 4); horizontes más largos que 120 min.
+
+**Decisión del usuario (2026-11-30):** el parámetro de control del trabajo es
+p, la probabilidad de salir a explorar.

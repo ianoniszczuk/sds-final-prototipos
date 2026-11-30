@@ -1,18 +1,25 @@
 # Veredicto — hormigas y estrategia de errores
 
-## Estado actual (motor v2, 2026-11-30)
+## Estado actual (motor v2, confirmado con 10 semillas, 2026-11-30)
 
 Con las reglas de AntSimulator, fuentes a 1,5 m y 3 m, y una probabilidad p
-de salir a explorar, **el máximo de recolección aparece**: en p ≈ 0,02, +44 %
-con q₂/q₁ = 4 y ×2,9 con q₂/q₁ = 8 (4 semillas, 60 min). Con q₂/q₁ = 2 no hay
-máximo, como predecía la condición q₂/q₁ > 2,4. Con una fuente el ruido
-siempre resta. A p = 0 la colonia queda atrapada.
+de salir a explorar, **el máximo de recolección existe y está fuera de las
+barras de error**. Comida acumulada en 120 min: máximo en p = 0,02, +32 % con
+q₂/q₁ = 4 y ×2,5 con q₂/q₁ = 8. A p = 0 la colonia queda atrapada (0 de 20
+corridas mudadas a los 60 min). Con una fuente explorar siempre resta. Con
+q₂/q₁ = 2 no hay máximo (4 semillas), como predice q₂/q₁ > 2,4.
 
-Reservas: muchas corridas no terminaron de mudarse a los 60 min, así que la
-posición y la altura del máximo dependen del horizonte; son solo 4 semillas;
-p es un agregado y las perillas de ruido propias de AntSimulator no producen
-mudanza. Detalle en la última sección de `BITACORA.md` y en
-`figuras/fig8_v2_recoleccion.png`.
+Reservas:
+- La posición del máximo depende de qué se mide. La recolección final se
+  maximiza con p cada vez más chico cuanto más largo es el horizonte (0,02 a
+  los 60 min; 0,005–0,01 a los 120). La comida acumulada es la medida que
+  conviene llevar al pizarrón.
+- p es un agregado; las perillas de ruido propias de AntSimulator no producen
+  mudanza en este escenario.
+- Sin barrer: N, autonomía, k, θ.
+
+Detalle en las dos últimas secciones de `BITACORA.md` y en
+`figuras/fig9_v2_confirmacion.png`.
 
 **Todo lo que sigue es del prototipo v1 y quedó superado.**
 
