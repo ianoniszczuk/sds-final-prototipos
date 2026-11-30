@@ -4,7 +4,7 @@ Tres temas candidatos, cada uno con un prototipo en Python que comprueba si el f
 
 | Rama | Tema | Pregunta | Metodología de la materia | Estado del prototipo |
 |---|---|---|---|---|
-| [`hormigas`](../../tree/hormigas) | Colonia de hormigas con feromonas | ¿Cuánta exploración individual necesita una colonia para mudarse a una fuente de comida mejor? | Agentes off-lattice con rapidez constante, campos en grilla, paso temporal fijo | La recolección tiene un máximo a exploración intermedia. Son 4 semillas y corridas de 60 min que en parte no terminaron de mudarse. |
+| [`hormigas`](../../tree/hormigas) | Colonia de hormigas con feromonas | ¿Cuánta exploración individual necesita una colonia para mudarse a una fuente de comida mejor? | Agentes off-lattice con rapidez constante, campos en grilla, paso temporal fijo | La comida acumulada en 120 min tiene un máximo a exploración intermedia (10 semillas): +32 % si la fuente nueva es 4 veces mejor y ×2,5 si es 8 veces mejor. Falta barrer el tamaño de la colonia y otros parámetros fijos. |
 | [`tribus`](../../tree/tribus) | Piedra, papel o tijera espacial | ¿Cuánta movilidad destruye la coexistencia de tres tribus? | Autómata celular estocástico | La transición aparece. El umbral se corre con el tamaño de la grilla y no coincide con el valor publicado (posible diferencia de convención, sin confirmar). |
 | [`epidemia`](../../tree/epidemia) | Epidemia SIR con partículas móviles | ¿Cuánta movilidad hace falta para que valga la fórmula de inmunidad de rebaño? | Agentes off-lattice, cell index method | A igual R₀, el tamaño final pasa de 0,003 a 0,94 con la movilidad. Hay un antecedente publicado muy cercano. |
 
