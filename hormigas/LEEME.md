@@ -22,7 +22,7 @@ Colonia de hormigas que se comunica por feromonas. Hay una fuente de comida pobr
 - `cerca2.py`: barrido de las perillas de ruido propias de AntSimulator.
 - `cerca3.py`: **barrido principal**, `p` × calidad, 4 semillas, 60 min. Escribe `datos/cerca3.json`; la tabla legible es `datos/cerca3_tabla.txt`.
 - `fig_cerca3.py`: genera `figuras/fig8_v2_recoleccion.png`.
-- `cerca4.py` y `fig_cerca4.py`: confirmación con 10 semillas y 120 min. Los datos no están en el repositorio: hay que correrlo.
+- `cerca4.py` y `fig_cerca4.py`: confirmación con 10 semillas y 120 min. Datos en `datos/cerca4.json`, tabla en `datos/cerca4_tabla.txt`, figura en `figuras/fig9_v2_confirmacion.png`.
 - `video2.py` y `videos3.sh`: videos lentos con lupa. Necesitan `ffmpeg`.
 - `prueba2*.py`: sondeos con la geometría anterior (fuentes lejos).
 
