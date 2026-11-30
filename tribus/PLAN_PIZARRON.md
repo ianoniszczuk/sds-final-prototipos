@@ -78,7 +78,7 @@ N). El umbral M_c es donde cambia el comportamiento.
 - Principio: la diversidad cíclica necesita interacciones locales. Mezclar la
   destruye.
 
-## Aporte propio (elegir uno antes de ir al pizarrón)
+## Aporte propio (decisión pendiente; detalle en `APORTES_PROPIOS.md`)
 
 **Opción 1 — tamaño del sistema (recomendada).** ¿Cómo depende la transición
 de L y del tiempo de observación? No agrega ningún parámetro. El prototipo ya
