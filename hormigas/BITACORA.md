@@ -500,3 +500,24 @@ los 120 min, y comida acumulada (media por minuto en los 120 min completos).
 
 **Decisión del usuario (2026-11-30):** el parámetro de control del trabajo es
 p, la probabilidad de salir a explorar.
+
+## 2026-12-08 — Consigna del TP Final
+
+Se redactó `CONSIGNA.md` a partir de `PLAN_ACORDADO.md` y de las correcciones
+de la primera parte del final. No se corrió ninguna simulación.
+
+**Qué quedó definido por el usuario (2026-12-08):**
+- Las dos fuentes están desde t = 0 y son inagotables en principio.
+- Dos disposiciones fijas, 90° y 180°, tratadas como experimentos separados;
+  se arranca con la misma distancia a las dos fuentes.
+- q₁ = 1 y q₂ en potencias de 2 (1 a 64).
+- Feromona R (retorno) y φ (fuente, con la calidad q_i). La vuelta al
+  hormiguero sigue la feromona R: misma regla, invertida.
+- Bordes reflectantes; se elimina la autonomía.
+- N = 300 y v = 8,5 cm/s; los radios de hormiga, fuente y hormiguero dejan de
+  ser parámetros.
+
+**Sin confirmar:** los siete puntos de la última sección de `CONSIGNA.md`. En
+particular, no se midió si Q(P_e) tiene un máximo interior con las dos
+fuentes desde el inicio.
+- Confirmado por el usuario: P_e es el eje del barrido, con valores discretos representativos. Se actualizó `LEEME.md` para quien arranca el motor definitivo.

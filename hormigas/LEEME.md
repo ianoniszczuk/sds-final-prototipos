@@ -1,8 +1,23 @@
-# hormigas — prototipo descartable
+# hormigas
+
+**El trabajo a desarrollar está en [`CONSIGNA.md`](CONSIGNA.md).** Es el TP Final acordado con la cátedra: dos fuentes de comida desde el inicio, en dos disposiciones (90° y 180°), y la pregunta es cuál es la probabilidad de explorar óptima según la calidad de las fuentes.
+
+## Para empezar a desarrollar
+
+1. Leer `CONSIGNA.md` completa. La última sección lista lo que está propuesto y falta confirmar con la cátedra.
+2. Mirar las fotos de `pizarron/` y `PLAN_ACORDADO.md`, que es la transcripción del pizarrón. Si la consigna y el pizarrón no coinciden, vale la consigna, que incorpora las correcciones posteriores.
+3. El motor definitivo se escribe de cero con el estilo de los TPs de la cursada: output en archivo de texto, y análisis y animación como módulos separados. El lenguaje lo decide el grupo.
+4. Orden sugerido: hormigas y feromonas puntuales con el cell index method; control con una sola fuente y su animación; después C(t) y el caudal Q; recién entonces los barridos de P_e y q₂.
+
+Falta definir antes de barrer: I₀, λ, λ̃, α, τ, dt y T_sim. No hay ningún resultado medido con el modelo nuevo.
+
+## Qué quedó del prototipo
+
+Todo lo que sigue describe el **prototipo anterior, ya superado**: otro modelo de feromona (campos en grilla) y otro escenario (la segunda fuente aparecía después). Sirve como referencia de valores (N, v, distancias) y de scripts de animación, no como base del motor. `motor2.py`, `PLAN_PIZARRON.md` y `VEREDICTO.md` son de ese prototipo.
 
 Colonia de hormigas que se comunica por feromonas. Hay una fuente de comida pobre cerca y, más tarde, aparece una rica más lejos. La variable es la probabilidad `p` de que una hormiga salga del hormiguero a explorar en vez de seguir el rastro.
 
-## Por dónde empezar
+## Por dónde empezar (prototipo)
 
 - `VEREDICTO.md`: el estado actual está en la primera sección; el resto es del prototipo v1, ya superado.
 - `PLAN_PIZARRON.md`: las cinco cosas para el pizarrón, con el motor v2.
@@ -13,7 +28,7 @@ Colonia de hormigas que se comunica por feromonas. Hay una fuente de comida pobr
 
 | Motor | Archivo | Estado |
 |---|---|---|
-| v2 | `motor2.py` | **Vigente.** Reglas de AntSimulator (johnBuffer, MIT) en numpy y en metros: dos feromonas, depósito por máximo, evaporación lineal. La cabecera del archivo lista qué se copió y qué se agregó. |
+| v2 | `motor2.py` | Último del prototipo. Reglas de AntSimulator (johnBuffer, MIT) en numpy y en metros: dos feromonas, depósito por máximo, evaporación lineal. La cabecera del archivo lista qué se copió y qué se agregó. |
 | v1 | `hormigas.py` | Superado. Una sola feromona, depósito aditivo. Se conserva porque `VEREDICTO.md` y las figuras 1 a 7 salen de él. |
 
 ## Archivos del motor v2

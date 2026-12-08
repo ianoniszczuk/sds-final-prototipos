@@ -1,5 +1,7 @@
 # Plan acordado en el pizarrón — hormigas
 
+> La consigna vigente es [`CONSIGNA.md`](CONSIGNA.md). Resuelve las dudas marcadas con ⚠ en este documento, que queda como transcripción del pizarrón.
+
 Transcripción del pizarrón después de la presentación, con las correcciones del profesor. **Este es el plan vigente** y reemplaza a `PLAN_PIZARRON.md`, que describe el prototipo anterior.
 
 Las fotos originales están en `pizarron/`. Lo que no se lee con seguridad en la foto está marcado con ⚠ y listado al final.
