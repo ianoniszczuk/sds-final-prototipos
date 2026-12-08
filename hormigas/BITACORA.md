@@ -521,3 +521,4 @@ de la primera parte del final. No se corrió ninguna simulación.
 particular, no se midió si Q(P_e) tiene un máximo interior con las dos
 fuentes desde el inicio.
 - Confirmado por el usuario: P_e es el eje del barrido, con valores discretos representativos. Se actualizó `LEEME.md` para quien arranca el motor definitivo.
+- Decisión del usuario (2026-12-08): hormigas es el tema definitivo. `hormigas` queda como única rama; tribus y epidemia se archivan en las etiquetas `archivo/tribus` y `archivo/epidemia`.

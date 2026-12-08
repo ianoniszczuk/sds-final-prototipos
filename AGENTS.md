@@ -4,33 +4,24 @@ Este archivo es para cualquier agente de código (Claude Code, Codex, Cursor u o
 
 ## Qué es este repositorio
 
-Prototipos de tres temas candidatos para el TP Final de Simulación de Sistemas (ITBA, 2026 Q2). Todavía no se eligió el tema: los prototipos existen para mostrárselos a los profesores y decidir con ellos.
+El TP Final de Simulación de Sistemas (ITBA, 2026 Q2). El tema ya está elegido y acordado con la cátedra: una colonia de hormigas con dos fuentes de comida, y la pregunta es cuál es la probabilidad de explorar óptima según la posición y la calidad de las fuentes. El tema no se puede cambiar.
 
-Los prototipos son descartables. Están en Python para iterar rápido. El motor definitivo del tema elegido se escribe después, con el estilo de los TPs de la cursada.
+Todo está en la carpeta `hormigas/`, en la rama `hormigas`, que es la única. Los temas descartados (tribus y epidemia) están archivados en las etiquetas `archivo/tribus` y `archivo/epidemia`; no trabajes sobre ellos.
 
-## Ramas
+En `hormigas/` conviven dos cosas:
 
-| Rama | Carpeta | Tema | Pregunta |
-|---|---|---|---|
-| `main` | — | Solo documentación común | — |
-| `hormigas` | `hormigas/` | Colonia de hormigas con feromonas | ¿Cuánta exploración individual necesita la colonia para mudarse a una fuente mejor? |
-| `tribus` | `tribus/` | Piedra, papel o tijera espacial | ¿Cuánta movilidad destruye la coexistencia de las tres tribus? |
-| `epidemia` | `epidemia/` | SIR con partículas móviles | ¿Cuánta movilidad hace falta para que valga 1 − 1/R₀? |
+- **La consigna del trabajo**, `CONSIGNA.md`. Es lo que hay que implementar. El motor definitivo se escribe de cero, con el estilo de los TPs de la cursada.
+- **Un prototipo en Python de un modelo anterior** (`motor2.py`, `hormigas.py` y sus scripts). Usa feromonas en grilla y una segunda fuente que aparece después. Es referencia, no base del motor: sus resultados no valen para el modelo de la consigna.
 
-Cada rama parte de `main` y agrega una sola carpeta. No mezcles ramas entre sí: se comparan por separado. Si cambiás un archivo común (este, `README.md`, `docs/`), hacelo en `main` y después llevá el cambio a las tres ramas con `git merge main`.
+## Qué leer
 
-## Qué leer para entender un tema
+Dentro de `hormigas/`, en este orden:
 
-Dentro de la carpeta del tema, en este orden:
-
-1. `LEEME.md`: mapa de archivos y comandos para correr.
-2. `VEREDICTO.md`: qué mostró el prototipo, qué no se comprobó y qué riesgos tiene.
-3. `PLAN_PIZARRON.md`: sistema, modelo, parámetros, observables y conclusión esperada.
-4. `BITACORA.md`: historia de las decisiones, hipótesis y bibliografía verificada.
-5. `PROMPT.md`: el encargo original con el que se arrancó el prototipo.
-6. El motor (un solo archivo `.py`, nombrado en `LEEME.md`).
-
-No abras el motor antes que el veredicto. El veredicto te dice qué reglas son del modelo y cuáles se agregaron para que funcione, y sin eso el código se lee mal.
+1. `CONSIGNA.md`: sistema, modelo, parámetros, observables y puntos a resolver. La última sección lista lo propuesto que falta confirmar con la cátedra.
+2. `LEEME.md`: cómo arrancar el motor definitivo y mapa de archivos del prototipo.
+3. `PLAN_ACORDADO.md` y `pizarron/`: transcripción y fotos del pizarrón. Si no coinciden con la consigna, vale la consigna.
+4. `BITACORA.md`: historia de las decisiones.
+5. Solo si necesitás el prototipo: `VEREDICTO.md` antes que el motor. El veredicto dice qué reglas son del modelo y cuáles se agregaron para que funcione. `PLAN_PIZARRON.md` y `PROMPT.md` son del prototipo y están superados.
 
 El contexto de la materia está en `docs/modalidad_final.pdf`.
 
@@ -54,7 +45,7 @@ Los profesores piden:
 
 **Separá lo visto de lo supuesto.** Distinguí "lo medí", "lo estimo" y "no lo comprobé". `VEREDICTO.md` tiene una sección de cosas no comprobadas; mantenela al día.
 
-**No agregues parámetros sin avisar.** Cada parámetro nuevo es una pregunta más en el pizarrón. Si una regla o un parámetro hace falta para que el fenómeno aparezca, anotalo en `VEREDICTO.md` como regla agregada y explicá por qué.
+**No agregues parámetros sin avisar.** Cada parámetro nuevo es una pregunta más de la cátedra. Si una regla o un parámetro hace falta y no está en `CONSIGNA.md`, agregalo a su sección de cosas propuestas sin confirmar y explicá por qué.
 
 **Cuidado con los parámetros de escenario.** Un resultado que depende de distancias o calidades elegidas a mano vale poco. Buscá el grupo adimensional que manda y comprobá que el resultado se sostiene al cambiar la escala.
 
@@ -68,25 +59,25 @@ Los profesores piden:
 
 ## Cómo correr
 
-Cada rama trae un `requirements.txt` dentro de la carpeta del tema. Desde esa carpeta:
+El prototipo trae un `requirements.txt` en `hormigas/`. Desde esa carpeta:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-Los comandos de cada prototipo están en su `LEEME.md`. Corré primero el chequeo rápido que ahí se indica, antes de cualquier barrido.
+Los comandos del prototipo están en `LEEME.md`. Cuando exista el motor definitivo, sus comandos van en ese mismo archivo.
 
-Los barridos largos usan todos los núcleos y pueden tardar de minutos a horas. Lanzalos en segundo plano y guardá la salida en `datos/`, `data/` o `resultados/`, según la rama.
+Los barridos largos usan todos los núcleos y pueden tardar de minutos a horas. Lanzalos en segundo plano y guardá la salida en `hormigas/datos/`.
 
 ## Qué no se sube
 
 - Entornos virtuales (`.venv/`) y cachés.
-- Videos grandes. Cada rama incluye a lo sumo uno liviano; los demás se regeneran con el script indicado en `LEEME.md`.
+- Videos grandes. El repositorio incluye a lo sumo uno liviano por motor; los demás se regeneran con el script indicado en `LEEME.md`.
 - Archivos de más de 50 MB.
 
 ## Antes de dar algo por terminado
 
-- El chequeo rápido de la rama corre sin errores.
+- El chequeo rápido indicado en `LEEME.md` corre sin errores.
 - Los números del documento coinciden con las tablas.
-- `VEREDICTO.md` y `PLAN_PIZARRON.md` dicen lo mismo que los datos más nuevos.
+- `CONSIGNA.md` y `LEEME.md` dicen lo mismo que los datos más nuevos.
 - Hay una entrada nueva en `BITACORA.md`.

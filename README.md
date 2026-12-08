@@ -1,28 +1,32 @@
-# Prototipos para el TP Final — Simulación de Sistemas (ITBA, 2026 Q2)
+# TP Final — Simulación de Sistemas (ITBA, 2026 Q2)
 
-Tres temas candidatos, cada uno con un prototipo en Python que comprueba si el fenómeno aparece. Cada tema vive en su propia rama.
+**Tema: colonia de hormigas con dos fuentes de comida.** Dadas las posiciones de las fuentes y sus calidades, ¿cuál es la probabilidad de explorar óptima?
 
-| Rama | Tema | Pregunta | Metodología de la materia | Estado del prototipo |
-|---|---|---|---|---|
-| [`hormigas`](../../tree/hormigas) | Colonia de hormigas con feromonas | ¿Cuánta exploración individual necesita una colonia para mudarse a una fuente de comida mejor? | Agentes off-lattice con rapidez constante, campos en grilla, paso temporal fijo | La comida acumulada en 120 min tiene un máximo a exploración intermedia (10 semillas): +32 % si la fuente nueva es 4 veces mejor y ×2,5 si es 8 veces mejor. Falta barrer el tamaño de la colonia y otros parámetros fijos. |
-| [`tribus`](../../tree/tribus) | Piedra, papel o tijera espacial | ¿Cuánta movilidad destruye la coexistencia de tres tribus? | Autómata celular estocástico | La transición aparece. El umbral se corre con el tamaño de la grilla y no coincide con el valor publicado (posible diferencia de convención, sin confirmar). |
-| [`epidemia`](../../tree/epidemia) | Epidemia SIR con partículas móviles | ¿Cuánta movilidad hace falta para que valga la fórmula de inmunidad de rebaño? | Agentes off-lattice, cell index method | A igual R₀, el tamaño final pasa de 0,003 a 0,94 con la movilidad. Hay un antecedente publicado muy cercano. |
+El trabajo a desarrollar está en [`hormigas/CONSIGNA.md`](hormigas/CONSIGNA.md). El tema quedó acordado con la cátedra y no se puede cambiar.
 
-## Cómo verlo
+## Por dónde empezar
+
+1. [`hormigas/CONSIGNA.md`](hormigas/CONSIGNA.md): sistema, modelo, parámetros, observables y puntos a resolver. La última sección lista lo que falta confirmar con la cátedra.
+2. [`hormigas/LEEME.md`](hormigas/LEEME.md): cómo arrancar el motor definitivo y qué quedó del prototipo.
+3. [`hormigas/PLAN_ACORDADO.md`](hormigas/PLAN_ACORDADO.md) y `hormigas/pizarron/`: transcripción y fotos del pizarrón.
+
+## Estado
+
+- La consigna está escrita. Faltan fijar I₀, λ, λ̃, α, τ, dt y T_sim.
+- El motor definitivo no está empezado.
+- En `hormigas/` hay un prototipo en Python de un modelo anterior (feromonas en grilla, segunda fuente que aparece después). Sirve como referencia de valores y de scripts de animación, no como base del motor. Sus documentos son `VEREDICTO.md`, `PLAN_PIZARRON.md` y `BITACORA.md`.
+
+## Ramas
+
+La única rama es `hormigas`. Los otros dos temas que se evaluaron y se descartaron quedaron archivados como etiquetas:
 
 ```bash
-git switch hormigas
+git switch --detach archivo/tribus
 ```
 
-En la carpeta del tema, empezar por `LEEME.md` y `VEREDICTO.md`. El plan para presentar está en `PLAN_PIZARRON.md`.
-
-## Contenido de cada rama
-
-- `LEEME.md`: mapa de archivos y cómo correr.
-- `VEREDICTO.md`: qué mostró el prototipo, qué no se comprobó, riesgos y temas teóricos relacionados.
-- `PLAN_PIZARRON.md`: sistema, modelo, parámetros, observables y conclusión esperada.
-- `BITACORA.md`: registro del desarrollo, con las hipótesis escritas antes de cada experimento.
-- El motor, los scripts de barrido y análisis, los datos y las figuras.
+```bash
+git switch --detach archivo/epidemia
+```
 
 ## Trabajar con agentes
 
