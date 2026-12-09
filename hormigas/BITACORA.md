@@ -522,3 +522,112 @@ particular, no se midió si Q(P_e) tiene un máximo interior con las dos
 fuentes desde el inicio.
 - Confirmado por el usuario: P_e es el eje del barrido, con valores discretos representativos. Se actualizó `LEEME.md` para quien arranca el motor definitivo.
 - Decisión del usuario (2026-12-08): hormigas es el tema definitivo. `hormigas` queda como única rama; tribus y epidemia se archivan en las etiquetas `archivo/tribus` y `archivo/epidemia`.
+
+## 2026-12-09 — Motor definitivo (Java) y primeras pruebas
+
+Motor nuevo en `src/ss/hormigas/` (Java 21, cell index method). Decisiones y su
+justificación en `docs/DECISIONES.md`.
+
+**Lo que se vio al implementar la consigna al pie de la letra** (A, q₂ = 8,
+P_e = 0,05, 20 min, 1 semilla; `out/prueba1`): 113 entregas en 20 min y 1554
+abandonos. Con I = I₀·q·e^(−λ·edad) las marcas R más nuevas quedan lejos del
+hormiguero, así que seguir la más fuerte no lleva a casa: las vueltas son
+caminatas al azar y los rastros φ quedan como lazos.
+
+**Cambio 1:** t₀ de la marca = instante en que la hormiga empezó el tramo (lectura
+del pizarrón: la feromona guarda t₀). 351 entregas (`out/prueba2`). Quedan lazos
+y hormigas que pasan de largo la fuente.
+
+**Cambio 2:** llegar a una fuente o al hormiguero cuando está a menos del radio
+de visión, en cualquier dirección; la que vuelve sin comida sale en una
+dirección al azar. Entre 1000 y 9000 entregas en 30 min según λ y α
+(`out/sondeo`, 1 semilla por punto).
+
+**Sondeo con 5 semillas y 1 h** (`out/sondeo2`, A, q₂ = 8, P_e = 0,05): el
+régimen no es estacionario en sentido estricto. La colonia reparte las
+hormigas entre las dos fuentes y a veces cambia de fuente en medio de la
+corrida. Con λ = 0,1 s⁻¹ una semilla queda atrapada en F₁ toda la hora (3834
+entregas de F₁ contra 6 de F₂ en los últimos 10 min).
+
+### Hipótesis antes del barrido (escritas antes de correrlo)
+
+Parámetros elegidos: λ = 0,05 s⁻¹, α = 0,3 rad, λ̃ = 0,2 cm⁻¹, τ = 0,5 s,
+autonomía = ln(1000)/λ = 138 s, cono de 45° de apertura total, dt = 0,1 s.
+
+1. Control (una fuente, y q₂ = 1): Q baja monótonamente con P_e. Explorar no
+   tiene nada que descubrir.
+2. q₂ grande (≥ 8): con P_e muy chica algunas realizaciones quedan atrapadas en
+   F₁, Q baja y la barra de error es grande. Con P_e intermedia se escapa más
+   seguido. Con P_e alta el costo de las exploradoras domina. Espero un máximo
+   interior de Q en P_e ≈ 0,02–0,05.
+3. q₂ = 2: el máximo, si existe, es más chato que con q₂ grande.
+4. Disposición B: los rastros a F₁ y F₂ salen en sentidos opuestos y no se
+   cruzan, así que pasar de uno a otro depende más de las exploradoras; espero
+   el óptimo en una P_e igual o mayor que en A.
+5. ⟨T_v⟩ crece con P_e (las exploradoras hacen viajes largos), así que el
+   óptimo por tiempo de viaje cae en el borde inferior del rango.
+
+## 2026-12-09 (sigue) — Qué cambio hace falta de verdad
+
+Comparación de variantes en A, q₂ = 8, P_e = 0,02, 1 h, 5 semillas (`analisis/variantes.py`):
+consigna literal Q = 0,94 ± 0,18; solo t₀ de tramo 0,70 ± 0,17; solo llegada a d < r_v
+25 ± 14; las dos 23 ± 10. **Lo que hace funcionar el modelo es la llegada a menos del radio
+de visión; el cambio de t₀ no hace falta.** Se volvió a t₀ = instante del depósito, como en
+la consigna, y se relanzó el barrido desde cero (el anterior usaba t₀ de tramo y se borró).
+Lo que se escribió arriba sobre el "cambio 1" vale solo con la llegada por cono.
+
+Sondeo de λ y α con el modelo final (`out/sondeo3`, 4 semillas): ningún par da un régimen
+distinto; se mantienen λ = 0,05 s⁻¹ y α = 0,3 rad. Las hipótesis de arriba siguen en pie
+para el barrido nuevo.
+
+## 2026-12-09 (sigue) — Paso temporal y costo del barrido
+
+Estudio de dt (A, q₂ = 8, P_e = 0,02, 2400 s, 10 semillas, α ∝ √dt): Q = 28 ± 21 con
+dt = 0,05 s, 22 ± 15 con 0,1 s y 1,1 ± 0,1 con 0,25 s. Con 0,25 s las hormigas pierden el
+rastro (562 llegadas a fuente contra 2981 en la semilla 1). Se queda dt = 0,1 s.
+
+El barrido se lanzó primero con T_sim = 3600 s mientras corrían otros sondeos y avanzaba muy
+lento. Una corrida sola de 2400 s tarda 2 a 4 s; se bajó T_sim a 2400 s (ajuste en
+[1200, 2400] s), se agregó un modo de lote al motor (varias corridas por JVM) y se relanzó
+el barrido de 20 semillas con la máquina libre.
+
+## 2026-12-09 (sigue) — Barrido reducido para que entre en 20 minutos
+
+Aun con la máquina libre y el modo de lote, el barrido de 20 semillas y 7 valores de q₂ se
+proyectaba en casi una hora: dentro del barrido cada corrida tarda unos 14 s (hasta 46 s las
+de P_e = 0 y las de B), no los 2 a 4 s de una corrida sola, porque las 10 corridas en paralelo
+se reparten 4 núcleos de rendimiento y 6 de eficiencia. Se redujo la grilla a
+**q₂ ∈ {1, 4, 16, 64}** (un valor por cada factor 4, que alcanza para ver la tendencia) y
+**10 semillas**: 72 configuraciones por semilla, 720 corridas. Las corridas ya terminadas del
+intento anterior se reusan. Las hipótesis de arriba no cambian; la 3 ("q₂ = 2 más chato") se
+mira con q₂ = 4.
+
+## 2026-12-09 (sigue) — Resultados del barrido y control de las hipótesis
+
+Barrido completo: 720 corridas (A y B con q₂ ∈ {1, 4, 16, 64}, una fuente, 8 valores de P_e
+contando el 0, 10 semillas, 2400 s), 1189 s de cómputo. Tabla en `out/analisis/barrido.csv`,
+números citados en `presentacion/numeros.tex` (los escribe `analisis/figuras_ppt.py`).
+
+- **Hipótesis 1 (control decreciente): se cumplió.** Una fuente: Q = 5,2 ± 2,0 con P_e = 0 y
+  0,9 ± 0,3 con P_e = 0,3.
+- **Hipótesis 2 (máximo interior en 0,02–0,05 para q₂ grande): no se cumplió.** El máximo de Q
+  está en P_e = 0,005 o 0,01 para todos los q₂ y las dos disposiciones. Con P_e = 0,3, Q es el
+  16–30 % del máximo. Contra P_e = 0 hay un indicio de que un poco de exploración ayuda (q₂ = 16:
+  A 31,5 ± 22,7 contra 64,0 ± 29,9, 2,7 errores estándar; B 44,4 ± 36,5 contra 70,5 ± 32,6, 1,7).
+- **Hipótesis 3 (q₂ chico más chato): no se ve.** Las curvas divididas por su máximo tienen la
+  misma forma para todos los q₂, también la del control.
+- **Hipótesis 4 (óptimo mayor en B): no se cumplió.** Mismo P_e* dentro de la resolución.
+- **Hipótesis 5 (⟨T_v⟩ con óptimo en el borde inferior): compatible**, pero ⟨T_v⟩ no distingue
+  entre 0,005 y 0,05; lo dominan los rodeos del rastro de cada realización.
+
+Por qué explorar sirve tan poco: (1) las explotadoras sin marcas en el cono caminan al azar, así
+que al principio todas exploran; con q₂ = 64 más del 76 % de las entregas viene de F₂ para todo
+P_e, también con P_e = 0. (2) Una exploradora llega a una fuente en el 14–17 % de sus salidas; una
+explotadora en el 62–89 % (A, q₂ = 16, salidas entre 1200 y 2200 s).
+
+El desvío de Q entre realizaciones es del 17 al 89 % de la media: la colonia elige fuente en los
+primeros minutos (con los mismos parámetros, la semilla 8 da Q = 101 y la 1 da Q = 6).
+
+Animaciones: las corridas de 1200 s no repiten la del barrido con la misma semilla, porque el peso
+de las marcas usa T_sim/2 como referencia y el redondeo cambia. Las semillas de las animaciones se
+eligieron entre 24 corridas de 1200 s (`out/buscar`); la semilla 14 queda en F₁.

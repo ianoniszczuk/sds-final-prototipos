@@ -11,6 +11,49 @@
 
 Falta definir antes de barrer: I₀, λ, λ̃, α, τ, dt y T_sim. No hay ningún resultado medido con el modelo nuevo.
 
+## Motor definitivo (Java) y análisis
+
+Decisiones del modelo y de los parámetros: `docs/DECISIONES.md`.
+
+```
+src/ss/hormigas/   motor (Java 21, sin dependencias): Main, Parametros, Simulacion, Feromonas, Geometria
+build.sh           compila a out/classes
+scripts/run_sim.sh corrida individual (--ayuda lista las opciones)
+analisis/          Python (.venv con numpy, matplotlib, imageio-ffmpeg)
+  _comun.py        lectura de salidas y observables (C(t), Q, T_v)
+  barrido.py       barrido principal y tabla out/analisis/barrido.csv
+  figuras.py       figuras de resultados en out/analisis/figuras
+  dt.py            elección del paso temporal
+  variantes.py     comparación de reglas de llegada y de t₀
+  animar.py        animaciones y fotogramas de una corrida
+  videos.py        corre y anima los casos de la presentación
+  figuras_ppt.py   copia figuras a presentacion/ y escribe presentacion/numeros.tex
+presentacion/      diapositivas (beamer); presentacion_entrega.tex y presentacion_oral.tex
+docs/guia_oral/    guía de estudio para la presentación y la oral (guia_oral.tex)
+out/               corridas y análisis (no se versiona)
+```
+
+```bash
+./build.sh
+python3 -m venv .venv && .venv/bin/pip install numpy matplotlib imageio-ffmpeg
+./scripts/run_sim.sh --disposicion A --q2 8 --pe 0.02 --t-sim 900 --salida out/prueba   # chequeo rápido
+.venv/bin/python analisis/barrido.py correr --semillas 10    # barrido completo (unos 20 min, usa todos los núcleos)
+.venv/bin/python analisis/barrido.py tabla
+.venv/bin/python analisis/figuras.py todas
+.venv/bin/python analisis/dt.py
+.venv/bin/python analisis/videos.py                         # animaciones (unos 5 min)
+.venv/bin/python analisis/figuras_ppt.py
+cd presentacion && tectonic presentacion_entrega.tex && tectonic presentacion_oral.tex
+cd ../docs/guia_oral && tectonic guia_oral.tex
+```
+
+Los videos quedan en `presentacion/videos/` y no se versionan (unos 20 MB cada uno).
+
+Salidas de una corrida: `estatico.txt` (parámetros y fuentes), `eventos.txt` (cambios de
+tramo: S sale, F llega a la fuente, E entrega, A abandona por autonomía, V vuelve sin comida),
+`estados.txt` (x y θ estado tramo carga de cada hormiga cada dt₂), `feromonas.txt` (marcas
+vivas, solo con `--dt-feromonas`) y `resumen.txt` (tiempo de cómputo y cantidad de marcas).
+
 ## Qué quedó del prototipo
 
 Todo lo que sigue describe el **prototipo anterior, ya superado**: otro modelo de feromona (campos en grilla) y otro escenario (la segunda fuente aparecía después). Sirve como referencia de valores (N, v, distancias) y de scripts de animación, no como base del motor. `motor2.py`, `PLAN_PIZARRON.md` y `VEREDICTO.md` son de ese prototipo.

@@ -1,0 +1,183 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\graphicspath{{../../out/analisis/figuras/}{../../presentacion/figuras/}}
+
+\newtcolorbox{idea}[1][Idea clave]{colback=blue!4,colframe=blue!45!black,title=#1,fonttitle=\bfseries,breakable}
+\newtcolorbox{ojo}[1][Ojo]{colback=orange!6,colframe=orange!70!black,title=#1,fonttitle=\bfseries,breakable}
+\newtcolorbox{pregunta}[1]{colback=green!3,colframe=green!35!black,title={#1},fonttitle=\bfseries,breakable}
+
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\Pe}{P_e}
+
+\input{../../presentacion/numeros}
+
+\title{\textbf{TP Final -- Guía para la presentación y la oral}\\[0.3em]
+\large Colonia de hormigas con dos fuentes de comida}
+\author{Grupo 7}
+\date{Diciembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{idea}[Para qué sirve esta guía]
+Todo lo que hay que saber para presentar el trabajo y responder preguntas: qué hicimos, por qué
+cada decisión, qué salió, qué significa y qué teoría de la materia hay atrás. Cada número sale de
+un archivo del repositorio, que se cita entre paréntesis. Las decisiones completas están en
+\texttt{hormigas/docs/DECISIONES.md} y la historia en \texttt{hormigas/BITACORA.md}.
+\end{idea}
+
+\tableofcontents
+\newpage
+
+\input{resumen}
+
+%=====================================================================
+\section{El modelo que simulamos}
+
+\subsection{Lo mismo que la consigna}
+\begin{itemize}
+  \item $N = 300$ hormigas puntuales, rapidez constante $v = 8{,}5$ cm/s, en un recinto de
+  $5 \times 5$ m con paredes reflectantes. Hormiguero en el centro.
+  \item Al salir del hormiguero cada hormiga sortea: exploradora con probabilidad $\Pe$,
+  explotadora con $1 - \Pe$. Lo mantiene hasta volver.
+  \item Movimiento: $\vect{r}(t+dt) = \vect{r}(t) + v(\cos\theta, \sin\theta)\,dt$.
+  \item Exploradora a la ida: $\theta \leftarrow \theta + \eta$, $\eta \sim U[-\alpha, \alpha]$. Ignora las feromonas.
+  \item Explotadora a la ida: $\theta \leftarrow \angle \vect{K}$ con las marcas $\varphi$ del cono.
+  \item Vuelta con comida (las dos): $\theta \leftarrow \angle \vect{K}$ con las marcas $R$ del cono.
+  \item Sin marcas en el cono: ruido $U[-\alpha, \alpha]$.
+  \item Marcas puntuales cada $\tau$: $R$ (calidad 1) a la ida, $\varphi$ (calidad $q_i$) a la vuelta.
+  $I_F(t) = I_0 q_F e^{-\lambda(t - t_F)}$, con $t_F$ el instante del depósito. Se borran cuando $I_F/I_0 < 10^{-3}$.
+  \item $\vect{K} = \sum_F I_F\, e^{-\tilde\lambda d}\, (\vect{r}_F - \vect{r}_H)/d$ sobre las marcas del cono (45°, 8 cm).
+\end{itemize}
+
+\subsection{Lo que agregamos o fijamos nosotros (y por qué)}
+
+\begin{ojo}[Las tres reglas nuevas: hay que poder defenderlas]
+\begin{enumerate}
+  \item \textbf{Llegada a menos de $r_v$ en cualquier dirección.} Una hormiga llega a una fuente o
+  al hormiguero cuando está a menos de 8 cm, sin importar hacia dónde mira. \emph{Sin esta regla el
+  modelo no funciona}: con la llegada por cono, el caudal es 25 veces menor (tabla abajo).
+  \item \textbf{Autonomía $T_a = \ln(1000)/\lambda = 138$ s.} Si un tramo dura más, la hormiga vuelve
+  en línea recta al hormiguero sin marcar (integración de camino). Sin esto, una exploradora que no
+  encuentra nada camina para siempre y no hay estacionario.
+  \item \textbf{La que vuelve sin comida sale en una dirección al azar}, no con media vuelta (si no,
+  vuelve al mismo lugar donde se perdió).
+\end{enumerate}
+\end{ojo}
+
+\paragraph{La prueba de la regla de llegada.} Mismo caso (A, $q_2 = 8$, $\Pe = 0{,}02$, 1 h, 5
+semillas; \texttt{analisis/variantes.py}):
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Variante & $Q$ (s$^{-1}$) & Entregas en el estacionario \\
+\midrule
+Consigna literal (llegada por cono) & $0{,}94 \pm 0{,}18$ & 421 \\
+$t_0$ = inicio del tramo, llegada por cono & $0{,}70 \pm 0{,}17$ & 421 \\
+\textbf{Modelo final} (llegada a $d < r_v$) & $\mathbf{25 \pm 14}$ & \textbf{9185} \\
+Las dos & $23 \pm 10$ & 12013 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.55\textwidth]{variantes_caudal}
+\end{center}
+
+\textbf{Por qué falla la llegada por cono.} El cono es angosto (±22,5°). Una hormiga que sigue el
+rastro llega a la fuente un poco de costado, no la ``ve'', sigue de largo y termina dando vueltas
+más allá de la fuente. Lo mismo pasa con el hormiguero.
+
+\textbf{Cómo contarlo:} ``La fuente y el hormiguero se huelen a corta distancia en todas las
+direcciones; la feromona solo se sigue hacia adelante.''
+
+\paragraph{Lo que probamos y descartamos: $t_0$ = inicio del tramo.} El pizarrón dice que la
+feromona guarda ``$t_0$''. Probamos que fuera el instante en que la hormiga empezó el viaje: así
+las marcas del principio del viaje son más fuertes y el rastro $R$ ``apunta'' a casa. Con la
+llegada a $d < r_v$ no cambia nada ($23 \pm 10$ contra $25 \pm 14$), así que nos quedamos con la
+consigna: $t_0$ es el instante del depósito.
+
+\textbf{Pregunta probable:} ``Si las marcas más nuevas están más lejos de casa, ¿cómo vuelve la
+hormiga siguiendo $R$?'' \textbf{Respuesta:} por el cono. Después de la media vuelta la hormiga solo
+ve las marcas que tiene adelante, que son las del camino que acaba de recorrer. $\vect{K}$ apunta a
+lo largo del rastro y la mantiene encima; el sentido lo da la media vuelta, no el gradiente.
+
+\subsection{El ciclo del motor}
+Con el estado en $t$, para cada hormiga:
+\begin{enumerate}
+  \item Cada $\tau$ (= 5 pasos) deposita: $R$ a la ida, $\varphi$ a la vuelta, nada si vuelve por autonomía.
+  \item Llegadas: a la ida, si está a menos de $r_v$ de una fuente carga y da media vuelta; a la vuelta,
+  si está a menos de $r_v$ del hormiguero entrega (o no, si no tenía comida), sale de nuevo y sortea.
+  \item Autonomía: si el tramo dura más de $T_a$, pasa a volver en línea recta.
+  \item Nueva dirección $\theta(t+dt)$.
+\end{enumerate}
+Después todas avanzan con $\theta(t)$ y rebotan en las paredes (actualización sincrónica).
+
+\textbf{Pregunta probable:} ``¿Por qué avanza con $\theta(t)$ y no con $\theta(t+dt)$?'' \textbf{Respuesta:}
+es la ecuación del pizarrón, $\vect{r}(t+dt) = \vect{r}(t) + v(\cos\theta(t), \sin\theta(t))dt$. La nueva
+dirección se usa en el paso siguiente.
+
+\subsection{Qué escribe el motor (y qué no)}
+\begin{itemize}
+  \item \texttt{estatico.txt}: parámetros y fuentes.
+  \item \texttt{eventos.txt}: cada cambio de tramo con su instante: sale (con $e$/$E$), llega a la fuente
+  $i$, entrega de la fuente $i$, abandona por autonomía, vuelve sin comida.
+  \item \texttt{estados.txt}: $x$, $y$, $\theta$, estado, tramo y carga de cada hormiga cada $dt_2$.
+  \item \texttt{feromonas.txt}: las marcas vivas cada $dt_f$ (solo para animar).
+\end{itemize}
+\textbf{El motor no calcula ningún observable} (lo exigió la cátedra en el TP2). $C(t)$, $Q$ y $T_v$ se
+calculan en Python a partir de los eventos. Los eventos son cambios de estado, como el color en el
+TP4: con estados cada $dt_2$ no se reconstruye el instante exacto de una entrega.
+
+%=====================================================================
+\section{Parámetros: cada valor con su cuenta}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l p{9.3cm}@{}}
+\toprule
+Parámetro & Valor & Por qué \\
+\midrule
+$N$, $v$, $L$, $d$, cono & 300; 8,5 cm/s; 5 m; 1,5 m; 45°, 8 cm & De la consigna y el pizarrón \\
+$I_0$ & 1 & No cambia nada: la dirección de $\vect{K}$ no cambia si todos los pesos se multiplican por lo mismo, y el corte es relativo a $I_0$ \\
+$\lambda$ & 0,05 s$^{-1}$ & Vida media de 14 s. Una marca de calidad 1 vive $\ln(1000)/\lambda = 138$ s; una de calidad 64, 221 s. Un viaje directo dura $d/v = 18$ s: un rastro usado se mantiene y uno abandonado se olvida en unos minutos \\
+$\tilde\lambda$ & 0,2 cm$^{-1}$ & Una marca en el borde del cono pesa $e^{-1{,}6} \approx 0{,}2$ de una pegada: manda lo cercano \\
+$\alpha$ & 0,3 rad (por paso) & $D_\theta = \alpha^2/(6 dt) = 0{,}15$ s$^{-1}$; persistencia $\approx 7$ s ($\approx 57$ cm); $D = v^2/(2D_\theta) \approx 240$ cm$^2$/s; en $T_a$ llega a $\sqrt{4 D T_a} \approx 3{,}6$ m $> d$ \\
+$\tau$ & 0,5 s & Una marca cada $v\tau = 4{,}25$ cm: unas dos marcas de un rastro dentro del cono \\
+$T_a$ & 138 s & $= \ln(1000)/\lambda$: la vida de las marcas $R$ que dejó al salir. No es un parámetro libre \\
+$dt$ & 0,1 s & $v\,dt = 0{,}85$ cm $\ll r_v = 8$ cm (estudio de $dt$ más abajo) \\
+$T_{sim}$ & 2400 s & Transitorio hasta \ttrans{} s (criterio en la sección de resultados) \\
+Realizaciones & \realizaciones{} & La dispersión entre semillas es grande (la colonia ``elige'' fuente) \\
+Celda del CIM & 2 cm & Se recorren solo las celdas que tocan el cono (ver teoría) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Sensibilidad (sondeo, 4 semillas, A, $q_2 = 8$, $\Pe = 0{,}02$; \texttt{out/sondeo3}):}
+$\lambda \in \{0{,}02;\ 0{,}05;\ 0{,}1\}$ y $\alpha \in \{0{,}15;\ 0{,}3;\ 0{,}6\}$ dan caudales entre 15 y 34 s$^{-1}$,
+todos dentro del desvío entre semillas (12 a 15). No hay un régimen distinto en ese rango.
+
+\input{resultados}
+
+\input{teoria}
+
+\input{preguntas}
+
+\end{document}

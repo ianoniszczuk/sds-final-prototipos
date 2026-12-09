@@ -1,0 +1,95 @@
+%=====================================================================
+\section{Resumen en una página}
+
+\begin{idea}[El trabajo en cinco frases]
+\begin{enumerate}
+  \item \textbf{Pregunta:} con dos fuentes de comida, ¿qué probabilidad de explorar $\Pe$ le conviene a la
+  colonia, según dónde están las fuentes (A a 90°, B a 180°) y cuánto mejor es una ($q_2$)?
+  \item \textbf{Modelo:} agentes off-lattice tipo Vicsek. Las explotadoras siguen marcas de feromona
+  puntuales que decaen en el tiempo; las exploradoras caminan al azar a la ida.
+  \item \textbf{Barrido:} $\Pe \in \{0; 0{,}005; \dots; 0{,}3\}$, $q_2 \in \{1, 4, 16, 64\}$, A y B, más una
+  fuente sola como control: 72 configuraciones $\times$ \realizaciones{} realizaciones de \tsim{} s.
+  \item \textbf{Resultado:} el caudal es máximo con la exploración más chica barrida,
+  $\Pe^* \approx 0{,}005$--$0{,}01$, para toda calidad y las dos disposiciones. Con $\Pe = 0{,}3$ cae al
+  \caidaMin--\caidaMax\,\% del máximo.
+  \item \textbf{Por qué:} las explotadoras que no encuentran rastro también caminan al azar, así que al
+  principio \emph{todas} exploran. Las exploradoras agregan poco y cuestan mucho: solo el \exitoExpMin--\exitoExpMax\,\% de sus salidas llega a una fuente, contra el \exitoEplMin--\exitoEplMax\,\% de las explotadoras (A, $q_2 = 16$).
+  Lo que más pesa es qué rastro se arma primero (retroalimentación positiva).
+\end{enumerate}
+\end{idea}
+
+\begin{ojo}[Lo que hay que decir con honestidad]
+\begin{itemize}
+  \item Las hipótesis de antes del barrido (\texttt{BITACORA.md}) esperaban un máximo interior en
+  $\Pe \approx 0{,}02$--$0{,}05$ para $q_2$ grande y un óptimo mayor en B. \textbf{No se cumplieron}: el
+  óptimo está en el borde inferior del rango en todos los casos.
+  \item $\Pe = 0$ contra el óptimo, $q_2 = 16$: A $\QceroA$ contra $\QoptA$; B $\QceroB$ contra $\QoptB$.
+  Con \realizaciones{} realizaciones la diferencia es de 2,7 errores estándar en A y 1,7 en B:
+  \emph{sugiere} que un poco de exploración ayuda, no lo demuestra.
+  \item El desvío entre realizaciones es enorme (\cvMin{} a \cvMax\,\% de la media). No es ruido de
+  medición: es que cada realización elige fuente y forma de rastro.
+  \item Se agregaron tres reglas que la consigna no tenía (llegada por distancia, autonomía, salida al
+  azar). La primera es indispensable: sin ella casi no hay entregas.
+\end{itemize}
+\end{ojo}
+
+%=====================================================================
+\section{La presentación: reparto y guion}
+
+La presentación dura 20 minutos; después vienen preguntas sobre el análisis y el código, y la clase
+oral sobre la teoría (60 a 90 minutos en total, \texttt{docs/modalidad\_final.pdf}). Páginas de
+\texttt{presentacion\_entrega.pdf}, contando las carátulas de sección.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l p{8.2cm} l@{}}
+\toprule
+Integrante & Páginas & Contenido & Tiempo \\
+\midrule
+Mauro & 1--14 & Portada, sistema real, pregunta, modelo, motor, parámetros, observables & 7:00 \\
+María & 15--24 & Control, comida acumulada, elección de fuente, animaciones de A, estacionario, caudal en A & 7:00 \\
+Ian & 25--34 & Disposición B, tiempo de viaje, óptimo, conclusiones, IA & 6:00 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El anexo (35--42) se muestra solo si preguntan: regla de llegada, paso temporal, estacionario y
+fracción de $F_2$ en B, tiempo de viaje en B, ida y vuelta por separado, y la animación sin exploradoras.
+
+\subsection*{Guion, diapositiva por diapositiva}
+
+\begin{description}[style=nextline,leftmargin=1.2em]
+  \item[Sistema real (3)] Las hormigas no se hablan: dejan feromona. Seguir el rastro es explotar lo
+  conocido; ignorarlo es explorar. Hay un compromiso: explorar puede encontrar algo mejor, pero cuesta.
+  \item[Pregunta (4)] La pregunta de la cátedra: injerencia de $\Pe$ sobre el caudal, según disposición y
+  calidad. Dos criterios de óptimo: máximo caudal, mínimo tiempo de viaje.
+  \item[Hormiga (6)] Estado, sorteo al salir, movimiento a rapidez constante. Dirección: ruido para la
+  exploradora a la ida; ángulo de $\vect{K}$ si sigue un rastro.
+  \item[Ciclo (7)] Ida, carga, vuelta, entrega. Resaltar las dos reglas nuestras: llegada a menos de
+  $r_v$ y autonomía.
+  \item[Feromona (8)] Marca puntual, decae con $e^{-\lambda(t-t_F)}$, más fuerte y más duradera si la
+  fuente es rica. $R$ a la ida, $\varphi$ a la vuelta.
+  \item[Seguir un rastro (9)] $\vect{K}$ suma las marcas del cono pesadas por intensidad y distancia.
+  La explotadora a la ida sigue $\varphi$ (hacia la comida); a la vuelta sigue $R$ (hacia casa).
+  \item[Motor (11)] Orden del paso, cell index method con celdas de 2 cm, qué se escribe. El motor no
+  calcula observables.
+  \item[Parámetros (13)] Fijos, variables y de simulación. $P_e = 0$ va entre paréntesis porque es una
+  referencia, no parte de la grilla original.
+  \item[Observables (14)] $C(t)$ pesada por calidad, $Q$ = pendiente en el estacionario, $T_v$ por tramo.
+  \item[Control (16)] Una fuente: un rastro. Sin nada que descubrir, explorar solo cuesta.
+  \item[Comida acumulada (17)] Transitorio de unos 1200 s y después una recta: de ahí sale $Q$.
+  \item[Qué fuente (18)] La misma configuración con dos semillas: una se queda con $F_2$, otra con $F_1$.
+  La elección se hace en los primeros minutos.
+  \item[Animaciones A (19, 20)] Primero rastros a las dos fuentes; después gana uno. En la 20, el rastro
+  de $F_2$ se desvía y el de $F_1$ es corto: gana $F_1$.
+  \item[Estacionario (21)] Ajustar desde otro instante cambia $Q$ a lo sumo un 7\,\%; las diferencias
+  entre realizaciones son mucho mayores.
+  \item[Caudal A (22--24)] Máximo en el borde inferior, cae con $\Pe$ igual que el control. La fracción
+  de entregas de $F_2$ casi no depende de $\Pe$: la colonia encuentra la fuente rica aun sin exploradoras.
+  \item[B (25--27)] Mismo comportamiento que A.
+  \item[Tiempo de viaje (28, 29)] La mayoría de los viajes dura cerca de $d/v$; $\langle T_v\rangle$ sube con
+  $\Pe$ pero con barras muy grandes.
+  \item[Óptimo (30, 31)] $\Pe^*$ por caudal y por tiempo de viaje, con la tabla. Explicar la barra:
+  valores de $\Pe$ que no se distinguen del máximo a un error estándar.
+  \item[Conclusiones (33)] Las cinco frases. Mencionar que no se cumplió la hipótesis del máximo interior.
+\end{description}

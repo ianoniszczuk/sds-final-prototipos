@@ -1,0 +1,158 @@
+%=====================================================================
+\section{Resultados, figura por figura}
+
+\textbf{De dónde salen.} Barrido \texttt{analisis/barrido.py correr --semillas 10}: disposiciones A y B
+con $q_2 \in \{1, 4, 16, 64\}$, más el control de una fuente, y $\Pe \in \{0; 0{,}005; 0{,}01; 0{,}02;
+0{,}05; 0{,}1; 0{,}2; 0{,}3\}$. Son 72 configuraciones $\times$ \realizaciones{} semillas = 720 corridas de
+\tsim{} s, que tardaron 20 minutos en la máquina del grupo. La tabla es \texttt{out/analisis/barrido.csv};
+las figuras, \texttt{analisis/figuras.py}; los números de las diapositivas y de esta guía,
+\texttt{analisis/figuras\_ppt.py} (escribe \texttt{presentacion/numeros.tex}).
+
+\begin{ojo}[Por qué solo cuatro valores de $q_2$ y diez semillas]
+Con 7 valores de $q_2$ y 20 semillas el barrido tardaba casi una hora: diez corridas en paralelo
+tardan unos 14 s cada una (2 a 4 s cuando corre una sola). Se usó un valor de $q_2$ por cada factor 4
+y las 10 realizaciones que pide la consigna como mínimo. Está en \texttt{DECISIONES.md} §7.
+\end{ojo}
+
+\subsection{Control: una sola fuente}
+\begin{itemize}
+  \item Se forma un solo rastro hormiguero--fuente. Explorar no tiene nada que descubrir.
+  \item $Q = \QUcero$ s$^{-1}$ con $\Pe = 0$ y $\QUmax$ s$^{-1}$ con $\Pe = 0{,}3$: cae con $\Pe$, como
+  se esperaba (hipótesis 1 de la bitácora, \textbf{se cumplió}).
+  \item Con $q_2 = 1$ las dos disposiciones dan lo mismo que una fuente: dos fuentes iguales no
+  rinden el doble, porque la colonia termina usando una (o reparte, mitad y mitad en promedio).
+\end{itemize}
+
+\subsection{Comida acumulada y elección de fuente}
+\begin{center}
+\includegraphics[width=0.48\textwidth]{entregas_A}\hfill
+\includegraphics[width=0.48\textwidth]{entregas_A_atrapada}
+\end{center}
+\begin{itemize}
+  \item $C(t)$ arranca tarde (las primeras hormigas tardan en encontrar algo), acelera mientras se
+  arma el rastro y después es una recta. $Q$ es la pendiente en $[\ttrans, \tsim]$ s.
+  \item Izquierda: A, $q_2 = 16$, $\Pe = 0{,}01$, semilla 8 ($Q = 101$ s$^{-1}$): la colonia se queda con
+  $F_2$. Derecha: A, $q_2 = 16$, $\Pe = 0{,}02$, semilla 1 ($Q = 6$ s$^{-1}$, 1\,\% de entregas de $F_2$):
+  se queda con $F_1$. Los dos valores están en \texttt{barrido.csv}.
+  \item \textbf{La elección se hace en los primeros minutos y no cambia.} Es la retroalimentación
+  positiva: el rastro más usado recibe más marcas, atrae más hormigas y el otro se borra.
+\end{itemize}
+
+\begin{pregunta}{¿Por qué con los mismos parámetros una realización da 101 y otra 6?}
+Porque el sistema es una competencia entre rastros que se decide con pocas hormigas al principio,
+cuando el ruido manda. El rastro que se refuerza primero gana. Con $q_2 = 16$ las marcas de $F_2$
+son 16 veces más fuertes, pero si el rastro de $F_1$ ya tiene muchas hormigas, o el de $F_2$ se
+desvía (animación de la diapositiva 20), gana $F_1$. Por eso las barras de error son tan grandes:
+el desvío de $Q$ entre realizaciones va del \cvMin{} al \cvMax\,\% de la media.
+\end{pregunta}
+
+\begin{pregunta}{¿La animación es la misma corrida que la del gráfico?}
+No. Las animaciones son corridas de 1200 s, y el motor pesa las marcas con
+$e^{\lambda(t_0 - T_{sim}/2)}$ (para que los números no se vayan de rango). Al cambiar $T_{sim}$ cambia
+el redondeo, y en un sistema caótico eso alcanza para dar otra realización con la misma semilla. Las
+semillas de las animaciones se eligieron corriendo 24 semillas de 1200 s (\texttt{out/buscar}) y
+mirando qué fuente usa cada una. La salida de feromonas no cambia la dinámica: se comprobó que la
+semilla 1 da las mismas entregas con y sin ella.
+\end{pregunta}
+
+\subsection{Estacionario}
+\begin{center}\includegraphics[width=0.6\textwidth]{estacionario_inicio_A}\end{center}
+\begin{itemize}
+  \item Se ajusta $Q$ empezando en distintos $t_i$ y se divide por el de 1200 s. Promedio sobre todos
+  los $\Pe$ y realizaciones de cada $q_2$.
+  \item Desde 1200 s cambia a lo sumo un 7\,\% (A y B). El desvío entre realizaciones es mucho mayor.
+  Con $q_2 = 64$ sigue subiendo un poco: la colonia mejora el rastro todavía. Para la comparación
+  entre $\Pe$ no importa, porque el error que introduce es chico frente a la dispersión.
+\end{itemize}
+
+\subsection{Caudal contra $\Pe$}
+\begin{center}
+\includegraphics[width=0.48\textwidth]{caudal_pe_A}\hfill
+\includegraphics[width=0.48\textwidth]{caudal_rel_pe_A}
+\end{center}
+\begin{itemize}
+  \item Escala logarítmica a la izquierda: $Q$ crece casi proporcional a $q_2$ (cada entrega pesa $q_2$).
+  \item A la derecha, cada curva dividida por su máximo: todas tienen la misma forma, también el
+  control. \textbf{Máximo en $\Pe = 0{,}005$--$0{,}01$ y caída hasta el \caidaMin--\caidaMax\,\% con
+  $\Pe = 0{,}3$.}
+  \item B da lo mismo (diapositivas 26 y 27).
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{cccc}
+\toprule
+\multicolumn{4}{l}{\textbf{A}} \\
+$q_2$ & $\Pe^*$ & indistinguibles & $Q$ (s$^{-1}$) \\
+\midrule
+\tablaOptQA
+\bottomrule
+\end{tabular}\hspace{2em}
+\begin{tabular}{cccc}
+\toprule
+\multicolumn{4}{l}{\textbf{B}} \\
+$q_2$ & $\Pe^*$ & indistinguibles & $Q$ (s$^{-1}$) \\
+\midrule
+\tablaOptQB
+\bottomrule
+\end{tabular}
+\end{center}
+``Indistinguibles'': los $\Pe$ cuya media está a menos de un error estándar ($\sigma/\sqrt{n}$, combinado
+en cuadratura) de la del máximo. Es un criterio laxo: a un error estándar, dos puntos iguales se
+distinguen por azar un tercio de las veces.
+
+\begin{pregunta}{¿Entonces no hay un óptimo interior?}
+En el rango barrido, no. El máximo está en $\Pe = 0{,}005$ o $0{,}01$, el borde inferior de los valores
+con exploradoras. Comparado con $\Pe = 0$ hay un indicio de que un poco de exploración ayuda:
+con $q_2 = 16$, A pasa de $\QceroA$ a $\QoptA$ (2,7 errores estándar) y B de $\QceroB$ a $\QoptB$
+(1,7). Con 10 realizaciones no se puede afirmar. La hipótesis de un máximo en $0{,}02$--$0{,}05$
+\textbf{no se cumplió}.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué explorar sirve tan poco?}
+Por dos motivos que medimos:
+\begin{enumerate}
+  \item \textbf{Las explotadoras también exploran.} Si no hay marcas en el cono caminan al azar, igual
+  que una exploradora. Al principio no hay rastros, así que todas exploran. La fracción de entregas de
+  $F_2$ con $q_2 = 64$ es de más del \fracMin\,\% para todo $\Pe$, también con $\Pe = 0$.
+  \item \textbf{Una exploradora casi nunca llega.} Solo el \exitoExpMin--\exitoExpMax\,\% de las salidas de
+  una exploradora termina en una fuente, contra el \exitoEplMin--\exitoEplMax\,\% de las explotadoras (A,
+  $q_2 = 16$, salidas entre 1200 y 2200 s). El resto vuelve por autonomía, sin comida, después de
+  hasta 138 s. Además, con más exploradoras los rastros tienen menos hormigas y las explotadoras
+  también se pierden más (89\,\% de éxito con $\Pe = 0{,}01$, 62\,\% con $0{,}3$).
+\end{enumerate}
+\end{pregunta}
+
+\subsection{Tiempo de viaje}
+\begin{center}
+\includegraphics[width=0.48\textwidth]{histograma_viaje_A}\hfill
+\includegraphics[width=0.48\textwidth]{viaje_pe_A}
+\end{center}
+\begin{itemize}
+  \item Histograma (A, $q_2 = 16$, $\Pe = 0{,}01$, las 10 realizaciones, viajes completos en el
+  estacionario, escala logarítmica): casi todos los viajes duran cerca de $d/v = 17{,}6$ s. Los picos en
+  44 y 68 s son las semillas 10 y 4, cuyo rastro hace un rodeo: todos sus viajes duran eso (mediana de
+  44,4 s en la semilla 10). Las idas se cortan en $T_a = 138$ s.
+  \item $\langle T_v \rangle$ entre 20 y 40 s con $\Pe \le 0{,}05$ y entre 33 y 50 s con $\Pe \ge 0{,}2$, con
+  barras enormes: el promedio lo decide la forma del rastro de cada realización. El óptimo por tiempo
+  de viaje no se distingue entre 0,005 y 0,05 en casi todos los casos. Hipótesis 5 (óptimo en el
+  borde inferior): \textbf{compatible}, pero el observable es poco sensible.
+  \item Solo cuentan los viajes completos: una ida que termina por autonomía no es un viaje. Por eso
+  $T_v$ no castiga directamente a las exploradoras perdidas; el caudal sí.
+\end{itemize}
+
+\subsection{Las hipótesis, una por una}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{6.8cm} p{1.9cm} p{6.5cm}@{}}
+\toprule
+Hipótesis (escrita antes del barrido) & Resultado & Por qué \\
+\midrule
+1. Con una fuente, $Q$ baja con $\Pe$ & Se cumplió & $\QUcero$ a $\QUmax$ s$^{-1}$ \\
+2. Máximo interior en $0{,}02$--$0{,}05$ para $q_2$ grande & No & Máximo en 0,005--0,01; solo un indicio contra $\Pe = 0$ \\
+3. Con $q_2$ chico el máximo es más chato & No se ve & Todas las curvas relativas tienen la misma forma \\
+4. En B, $\Pe^*$ mayor que en A & No & Mismo $\Pe^*$ dentro de la resolución \\
+5. Óptimo por $\langle T_v\rangle$ en el borde inferior & Compatible & Indistinguible entre 0,005 y 0,05 \\
+\bottomrule
+\end{tabular}
+\end{center}

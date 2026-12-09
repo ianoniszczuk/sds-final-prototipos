@@ -1,0 +1,144 @@
+%=====================================================================
+\section{Teoría que pueden preguntar}\label{sec:teoria}
+
+La modalidad del final incluye una ``clase oral'' sobre los contenidos teóricos que usa el
+trabajo. Estos son los temas, con lo que conviene poder explicar en el pizarrón.
+
+\subsection{Agentes off-lattice y el modelo de Vicsek}
+\begin{itemize}
+  \item \textbf{Off-lattice}: posiciones continuas, no en una grilla. Cada agente actualiza su
+  estado con una regla local que solo mira a su alrededor.
+  \item \textbf{Vicsek (TP2)}: partículas con rapidez constante $v$ que toman la dirección
+  promedio de sus vecinas a distancia $r_c$ y le suman un ruido uniforme
+  $\eta \in [-\eta_0/2, \eta_0/2]$. Hay una transición orden--desorden según el ruido y la densidad.
+  \item \textbf{Parecidos con nuestro modelo}: rapidez constante, actualización sincrónica con paso
+  fijo, ruido angular uniforme (la exploradora es un Vicsek sin vecinos), y una regla de
+  alineación local. En nuestro caso no se alinea con las vecinas sino con las marcas dentro
+  del cono: el vector $\vect{K}$ hace el papel del promedio de las velocidades.
+  \item \textbf{Diferencias}: la interacción no es directa entre hormigas sino mediada por el
+  ambiente (las marcas). A eso se le llama \emph{estigmergia}. Además el cono hace que la
+  interacción sea anisótropa: solo se mira hacia adelante.
+\end{itemize}
+
+\subsection{Caminata con ruido angular: persistencia y difusión}
+La exploradora gira $\eta_n \sim U[-\alpha, \alpha]$ en cada paso. Como los giros son
+independientes,
+\[
+  \operatorname{Var}\eta = \frac{\alpha^2}{3}
+  \quad\Longrightarrow\quad
+  \operatorname{Var}\theta(t) = \frac{t}{dt}\,\frac{\alpha^2}{3} \equiv 2 D_\theta t,
+  \qquad
+  D_\theta = \frac{\alpha^2}{6\,dt}.
+\]
+Para tiempos largos, la correlación de la dirección decae como
+$\langle \cos(\theta(t) - \theta(0)) \rangle = e^{-D_\theta t}$. Entonces:
+\begin{itemize}
+  \item \textbf{Tiempo de persistencia} $1/D_\theta$: cuánto mantiene el rumbo. Con
+  $\alpha = 0{,}3$ y $dt = 0{,}1$ s, $D_\theta = 0{,}15\ \mathrm{s^{-1}}$ y la persistencia es de unos 7 s
+  (unos 57 cm a 8,5 cm/s).
+  \item \textbf{Coeficiente de difusión} en 2D: $D = \dfrac{v^2}{2 D_\theta} \approx 240\ \mathrm{cm^2/s}$.
+  Para tiempos mucho mayores que $1/D_\theta$ la exploradora se mueve como una partícula browniana:
+  $\langle |\vect{r}|^2 \rangle \approx 4 D t$.
+  \item En la autonomía ($T_a = 138$ s) se aleja $\sqrt{4 D T_a} \approx 3{,}6$ m, más que la
+  distancia a las fuentes (1,5 m). Por eso con $\alpha = 0{,}3$ una exploradora puede llegar a
+  una fuente.
+  \item \textbf{Ojo con $dt$}: como $\alpha$ es \emph{por paso}, cambiar $dt$ con el mismo $\alpha$
+  cambia la física. En el estudio de $dt$ se escala $\alpha \propto \sqrt{dt}$ para mantener
+  $D_\theta$.
+\end{itemize}
+
+\subsection{Cell index method}
+\begin{itemize}
+  \item \textbf{Problema}: encontrar las marcas a menos de $r_v$ de cada hormiga. Comparar todas
+  contra todas cuesta $O(N \cdot M)$ por paso ($N$ hormigas, $M$ marcas; acá $M \sim 10^5$).
+  \item \textbf{Idea}: dividir el recinto en celdas; cada marca se anota en la suya. Si el lado
+  de celda es $\ge r_v$, todas las vecinas posibles están en la celda propia y las 8 de alrededor.
+  El costo pasa a ser proporcional a la cantidad de marcas en esas 9 celdas.
+  \item \textbf{Nuestra variante}: celdas de 2 cm y se recorren solo las que tocan el rectángulo que
+  contiene al cono. El conjunto de marcas candidatas es el mismo, pero se descartan menos: el
+  rectángulo mide unos 80 cm$^2$ contra 576 cm$^2$ de las 3$\times$3 celdas de 8 cm. Fue 2,4 veces
+  más rápido en la misma corrida.
+  \item \textbf{Diferencia con los TPs}: allá las partículas se movían y la grilla se reconstruía
+  en cada paso. Acá las marcas no se mueven: se agregan al depositarlas y se sacan cuando vencen.
+  No hay condiciones periódicas (las paredes son reflectantes).
+\end{itemize}
+
+\subsection{Paso temporal}
+\begin{itemize}
+  \item Escalas del problema: en un paso la hormiga avanza $v\,dt = 0{,}85$ cm, contra el radio
+  del cono (8 cm), la separación entre marcas ($v\tau = 4{,}25$ cm) y la distancia a las fuentes
+  (150 cm). El paso tiene que ser chico frente a la más chica: $v\,dt \ll r_v$.
+  \item $\tau$ tiene que ser un múltiplo de $dt$ (depositan todas a la vez cada $\tau/dt$ pasos).
+  \item No hay energía que conservar. El criterio es que el observable ($Q$) no cambie, dentro
+  del error, al achicar $dt$.
+  \item \textbf{Actualización sincrónica}: todas calculan su nueva dirección con el estado en $t$
+  y después se mueven todas. Así el resultado no depende del orden en que se recorren las hormigas.
+\end{itemize}
+
+\subsection{Transitorio, estacionario y realizaciones}
+\begin{itemize}
+  \item \textbf{Transitorio}: al principio no hay rastros; todas salen a la vez y deambulan.
+  \item \textbf{Estacionario}: las propiedades medias dejan de cambiar con el tiempo. Acá:
+  $C(t)$ crece en forma lineal, con pendiente $Q$.
+  \item \textbf{Criterio usado}: se ajusta $Q$ desde distintos inicios $t_i$ y se mira desde cuándo
+  deja de depender de $t_i$ (figura del estacionario).
+  \item \textbf{Realizaciones}: corridas independientes con distinta semilla. Las barras de error
+  son el desvío estándar entre realizaciones (no entre ventanas de una misma corrida, que están
+  correlacionadas).
+  \item \textbf{Ojo}: en este sistema una realización puede cambiar de fuente en medio de la
+  corrida. Eso es parte de la dinámica y aumenta el desvío entre realizaciones.
+\end{itemize}
+
+\subsection{Regresión lineal y errores}
+Para puntos $(t_j, C_j)$ se busca la recta $C = Q t + b$ que minimiza
+$E(Q, b) = \sum_j (C_j - Q t_j - b)^2$. Derivando e igualando a cero:
+\[
+  Q = \frac{\sum_j (t_j - \bar t)(C_j - \bar C)}{\sum_j (t_j - \bar t)^2},
+  \qquad b = \bar C - Q \bar t.
+\]
+\begin{itemize}
+  \item \textbf{Desvío estándar} $\sigma$: cuánto varía el resultado de una realización a otra.
+  Es lo que usamos como barra de error (como en los TPs).
+  \item \textbf{Error estándar} $\sigma/\sqrt{n}$: incertidumbre del \emph{promedio}. Lo usamos
+  solamente para decidir qué valores de $\Pe$ son indistinguibles del óptimo.
+\end{itemize}
+
+\subsection{Decaimiento exponencial y corte}
+\begin{itemize}
+  \item $I(t) = I_0 q e^{-\lambda(t - t_0)}$: cada intervalo de tiempo igual reduce la intensidad en la
+  misma proporción. Vida media $\ln 2/\lambda = 14$ s.
+  \item El corte $I/I_0 < 10^{-3}$ da una vida máxima $\ln(1000\,q)/\lambda$: 138 s para $q = 1$ y
+  221 s para $q = 64$. Las marcas de fuentes ricas son más fuertes \emph{y} duran más.
+  \item $I_0$ no influye: la dirección de $\vect{K}$ no cambia si se multiplican todos los pesos
+  por la misma constante, y el corte es relativo a $I_0$.
+\end{itemize}
+
+\subsection{Realimentación positiva, biestabilidad y elección colectiva}
+\begin{itemize}
+  \item \textbf{Realimentación positiva}: un rastro más usado tiene más marcas y atrae más
+  hormigas. Es el mecanismo de reclutamiento de las hormigas reales.
+  \item \textbf{Consecuencia}: la colonia puede ``elegir'' una fuente y quedarse con ella aunque
+  haya otra mejor. Es un estado biestable: depende de la historia (qué fuente se encontró primero).
+  \item \textbf{Modelos clásicos}: Deneubourg y colaboradores describen la elección entre dos
+  caminos con una probabilidad $\propto (k + x)^n$; con $n = 2$ la colonia se concentra en uno. En
+  experimentos con dos fuentes, la colonia puede quedar en la primera que encontró.
+  \item \textbf{Exploración contra explotación}: un poco de ruido permite salir del estado
+  atrapado; demasiado ruido desarma los rastros. Es el compromiso que estudia el trabajo.
+\end{itemize}
+
+\subsection{Adimensionalización}
+Los grupos que mandan en este modelo (para cuando pregunten ``¿y si cambio la escala?''):
+\begin{itemize}
+  \item $\lambda d / v = 0{,}88$: cuánto se debilita una marca a lo largo de un viaje directo.
+  \item $v T_a / d = 7{,}8$: cuántas veces cabe la distancia a la fuente en la autonomía.
+  \item $4 D T_a / d^2 \approx 6$: si la exploradora llega a las fuentes por difusión.
+  \item $r_v / d \approx 0{,}05$: qué tan chica es la zona de captura frente a la distancia.
+  \item $q_2/q_1$ y el ángulo entre las fuentes, que son los parámetros del estudio.
+\end{itemize}
+Si se cambian $d$, $v$ y los tiempos manteniendo estos grupos, el resultado debería ser el mismo.
+No lo comprobamos con simulaciones.
+
+\subsection{Autómatas celulares y el prototipo}
+El prototipo guardaba la feromona en una grilla (cada celda con un valor que se evapora):
+eso es un autómata celular para el campo, con agentes off-lattice encima. El modelo acordado
+usa marcas puntuales, y por eso necesita el cell index method para buscar vecinas.

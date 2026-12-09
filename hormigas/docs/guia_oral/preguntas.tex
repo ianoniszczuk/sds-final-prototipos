@@ -1,0 +1,121 @@
+%=====================================================================
+\section{Preguntas probables y cómo responderlas}\label{sec:preguntas}
+
+\subsection{Sobre el modelo}
+
+\begin{pregunta}{¿Por qué agregaron la regla de llegada si no estaba en el pizarrón?}
+Porque con la llegada ``cuando entra en el cono'' el modelo casi no trae comida: $Q = 0{,}94 \pm 0{,}18$
+contra $25 \pm 14$ (5 semillas, A, $q_2 = 8$, $\Pe = 0{,}02$). Las hormigas llegan de costado y siguen
+de largo. Lo mostramos en el anexo. El pizarrón no definía cuándo se llega, porque las fuentes no
+tienen radio; usamos el único largo que ya estaba en el modelo, el radio de visión.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué la autonomía? ¿No es otro parámetro?}
+Sin una regla de regreso, una exploradora que no encuentra comida camina para siempre:
+encontrar un punto con un sensor de 8 cm en 25 m$^2$ lleva del orden de una hora. Las exploradoras se
+acumulan perdidas y no hay estacionario. El valor no es libre: $T_a = \ln(1000)/\lambda$, el tiempo en
+que se borran las marcas $R$ que dejó al salir. Volver en línea recta imita la integración de camino de
+las hormigas reales.
+\end{pregunta}
+
+\begin{pregunta}{¿Qué pasa si una explotadora no ve ninguna marca?}
+Camina con el mismo ruido que una exploradora hasta ver alguna. Esto hace que, aun con $\Pe = 0$,
+haya algo de exploración: al principio, cuando todavía no hay rastros, y cuando una hormiga pierde el
+rastro. Por eso $\Pe = 0$ no significa ``nadie explora nunca''.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué las marcas de la fuente rica son más fuertes?}
+Lo dice la intensidad del pizarrón, $I_0 q e^{-\lambda(t - t_F)}$: la hormiga que vuelve de una fuente
+mejor marca más. Además duran más: $\ln(1000 q)/\lambda$, 138 s con $q = 1$ y 221 s con $q = 64$.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué $I_0 = 1$? ¿No importa?}
+No importa. La dirección de $\vect{K}$ no cambia si todos los pesos se multiplican por la misma
+constante, y el corte es $I/I_0$. Cualquier $I_0$ da la misma dinámica.
+\end{pregunta}
+
+\begin{pregunta}{¿Cómo eligieron $\lambda$, $\tilde\lambda$, $\alpha$ y $\tau$?}
+Con escalas (tabla de parámetros): $\lambda$ para que un rastro usado sobreviva entre pasadas y uno
+abandonado se olvide en minutos; $\alpha$ para que la exploradora pueda llegar a las fuentes dentro de
+su autonomía ($\sqrt{4 D T_a} \approx 3{,}6$ m $> d$); $\tau$ para tener unas dos marcas por rastro en el
+cono; $\tilde\lambda$ para que mande lo cercano. Un sondeo de $\lambda$ y $\alpha$ con 4 semillas no
+mostró otro régimen.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué el ruido es por paso? ¿No depende de $dt$?}
+Sí: con el mismo $\alpha$, cambiar $dt$ cambia la difusión angular $D_\theta = \alpha^2/(6 dt)$. Por eso en
+el estudio de $dt$ escalamos $\alpha \propto \sqrt{dt}$. En el barrido $dt$ está fijo.
+\end{pregunta}
+
+\subsection{Sobre la implementación}
+
+\begin{pregunta}{¿Dónde está el cell index method?}
+Las marcas se guardan en una grilla (una por tipo de feromona). Para calcular $\vect{K}$ solo se miran
+las celdas que tocan el rectángulo que contiene al cono. Usamos celdas de 2 cm en lugar de 8 cm porque
+el cono ocupa 25 cm$^2$ y las 3$\times$3 celdas de 8 cm ocupan 576: con 2 cm se revisan unos 80 cm$^2$.
+Fue 2,4 veces más rápido sobre la misma corrida. Las marcas no se mueven: se agregan al depositarlas y se
+sacan cuando vencen.
+\end{pregunta}
+
+\begin{pregunta}{¿Cuántas marcas hay? ¿Cuánto tarda una corrida?}
+Del orden de $10^5$ marcas vivas (\texttt{resumen.txt} de cada corrida). Una hora simulada tarda entre
+10 y 70 s en un núcleo, según cuántas hormigas estén en los rastros.
+\end{pregunta}
+
+\begin{pregunta}{¿Cómo evitan evaluar una exponencial por marca?}
+Cada marca guarda $w = q\,e^{\lambda(t_F - T_{ref})}$. Entonces $I_F(t) = I_0\, w\, e^{-\lambda(t - T_{ref})}$, y
+ese último factor es el mismo para todas las marcas de una suma: no cambia la dirección de $\vect{K}$.
+El factor $e^{-\tilde\lambda d}$ sale de una tabla.
+\end{pregunta}
+
+\subsection{Sobre los observables y el análisis}
+
+\begin{pregunta}{¿Cómo eligieron el transitorio?}
+Ajustamos $Q$ empezando en distintos $t_i$ y miramos desde cuándo deja de depender de $t_i$ (figura del
+estacionario). Desde \ttrans{} s cambia a lo sumo un 7\,\%, mucho menos que el desvío entre
+realizaciones (\cvMin{} a \cvMax\,\% de la media). Con $q_2 = 64$ todavía sube un poco.
+\end{pregunta}
+
+\begin{pregunta}{¿Las barras de error qué son?}
+El desvío estándar de $Q$ (o de $\langle T_v \rangle$) entre las \realizaciones{} realizaciones de cada
+punto. Para decir que dos valores de $\Pe$ son indistinguibles usamos el error del promedio,
+desvío$/\sqrt{n}$.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué las barras son tan grandes?}
+Porque cada realización ``elige'' fuente en los primeros minutos y después no cambia (diapositiva 18:
+mismos parámetros, una semilla da $Q = 101$ y otra $Q = 6$). Además la forma del rastro cambia de una
+realización a otra: un rodeo alarga todos los viajes. Es una propiedad del sistema (realimentación
+positiva, biestabilidad), no ruido de medición. Con más realizaciones baja el error del promedio, no el desvío.
+\end{pregunta}
+
+\begin{pregunta}{¿Qué $T_v$ usaron, ida o vuelta?}
+Los dos tramos juntos para $\langle T_v \rangle$, y los mostramos por separado en el anexo. Solo cuentan
+los viajes completos; una ida que termina en abandono no es un viaje.
+\end{pregunta}
+
+\begin{pregunta}{¿$Q$ y $T_v$ dan el mismo óptimo?}
+Los dos apuntan a explorar poco. Por caudal el máximo está en 0,005--0,01; por tiempo de viaje los
+valores entre 0,005 y 0,05 no se distinguen. $\langle T_v \rangle$ mide qué tan rectos son los rastros,
+no cuánta comida llega: no distingue la fuente rica de la pobre, y no cuenta las idas que terminan
+sin comida. Por eso el criterio principal es el caudal.
+\end{pregunta}
+
+\subsection{Preguntas ``de examen''}
+
+\begin{pregunta}{¿Qué tiene que ver esto con Vicsek?}
+Rapidez constante, ruido angular uniforme, actualización sincrónica con paso fijo y una regla local de
+alineación. En Vicsek la partícula se alinea con el promedio de las velocidades de sus vecinas; acá la
+hormiga se orienta según la suma pesada de los vectores hacia las marcas de su cono.
+\end{pregunta}
+
+\begin{pregunta}{¿Es un autómata celular?}
+No: las hormigas y las marcas tienen posiciones continuas. Lo que es una grilla es la estructura de
+datos para buscar vecinas (el cell index method), no el modelo. El prototipo anterior sí tenía la
+feromona en una grilla.
+\end{pregunta}
+
+\begin{pregunta}{¿Si cambian la escala, cambia el resultado?}
+Los grupos que mandan son $\lambda d/v$, $v T_a/d$, $4 D T_a/d^2$, $r_v/d$ y $q_2/q_1$. Si se cambian
+escalas manteniéndolos, debería dar lo mismo. No lo comprobamos.
+\end{pregunta}

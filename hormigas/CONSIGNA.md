@@ -97,7 +97,7 @@ La búsqueda de las marcas dentro del radio de 8 cm se resuelve con el cell inde
 | Parámetro | Valores |
 |---|---|
 | Disposición de las fuentes | A (90°) y B (180°) |
-| Calidad q₂, con q₁ = 1 fijo | 1, 2, 4, 8, 16, 32, 64 |
+| Calidad q₂, con q₁ = 1 fijo | 1, 2, 4, 8, 16, 32, 64 (el barrido usa 1, 4, 16, 64 por tiempo de cómputo; ver `docs/DECISIONES.md` §7) |
 | Probabilidad de explorar P_e | 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3 **(propuesto)** |
 
 P_e se barre en forma discreta, con unos pocos valores representativos del rango (0; 0,3), no como un continuo. Si el óptimo cae entre dos valores, se puede agregar alguno intermedio en esa zona.
@@ -154,9 +154,14 @@ c- El código del motor de simulación y el código de análisis de resultados.
 ## Propuesto y sin confirmar con la cátedra
 
 1. **Qué hace una explotadora sin feromonas en el cono.** El pizarrón no lo define y con K = 0 no hay dirección. Se propone que camine como exploradora.
-2. **Cuándo una hormiga "llega"** a una fuente o al hormiguero. Como los radios no son parámetros, se propone usar el cono de visión.
+2. **Cuándo una hormiga "llega"** a una fuente o al hormiguero. Se propuso primero usar el cono de visión; con esa regla casi no hay entregas (Q = 0,94 ± 0,18 contra 25 ± 14). El motor usa la distancia: llega si está a menos de r_v = 8 cm, en cualquier dirección. Detalle en `docs/DECISIONES.md` §1.
 3. **Apertura del cono.** El pizarrón dice 45°; el prototipo usaba ±45°. Definir si 45° es la apertura total o la semiapertura.
 4. **d = 1,5 m y L = 5 m**, tomados del prototipo. La distancia igual para las dos fuentes es el punto de partida elegido; no la fijó la cátedra.
 5. **P_e es el eje de los gráficos**, barrido en valores discretos. Confirmado por el grupo el 2026-12-08; sale de la pregunta y de los gráficos del pizarrón (Q y ⟨T_v⟩ contra P_e).
 6. **Punto e)**, la cantidad mínima de realizaciones y los valores concretos de P_e: no están en el pizarrón. Los valores de P_e son los del barrido del prototipo más el extremo 0,3.
-7. **Riesgo.** En el prototipo anterior (otro modelo de feromona, `VEREDICTO.md`), el máximo de recolección en función de la exploración apareció solo cuando la fuente rica llegaba después. Con las dos fuentes desde t = 0 no está comprobado que Q(P_e) tenga un máximo interior. Con el modelo nuevo no se midió nada todavía.
+7. **Riesgo.** En el prototipo anterior (otro modelo de feromona, `VEREDICTO.md`), el máximo de recolección en función de la exploración apareció solo cuando la fuente rica llegaba después. Con las dos fuentes desde t = 0 no está comprobado que Q(P_e) tenga un máximo interior. **Resultado (2026-12-09):** con el modelo nuevo tampoco aparece; el máximo está en el borde inferior del rango (P_e = 0,005–0,01). Ver `BITACORA.md`.
+8. **Autonomía T_a = ln(1000)/λ = 138 s** (agregada por el grupo). Una hormiga cuyo tramo dura más que eso vuelve al hormiguero en línea recta, sin dejar marcas. Sin ella las exploradoras perdidas caminan para siempre. No es un parámetro nuevo: es la vida de una marca de calidad 1. `docs/DECISIONES.md` §3.
+9. **Salida sin comida** (agregada por el grupo). Una hormiga que vuelve sin comida sale de nuevo con dirección al azar y vuelve a sortear e o E. `docs/DECISIONES.md` §4.
+10. **t₀ de la intensidad** es el instante en que se deposita cada marca, como dice la consigna. Se probó t₀ = inicio del tramo y no cambia nada importante. `docs/DECISIONES.md` §2.
+11. **Valores de I₀, λ, λ̃, α, τ** elegidos por el grupo: 1; 0,05 s⁻¹; 0,2 cm⁻¹; 0,3 rad; 0,5 s. Justificación y sondeo en `docs/DECISIONES.md` §6.
+12. **P_e = 0** se corre como referencia (sin exploradoras), además del rango de la tabla.
