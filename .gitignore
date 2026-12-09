@@ -2,3 +2,7 @@
 __pycache__/
 .DS_Store
 *.pyc
+out/
+
+# videos de la presentación: se regeneran con analisis/videos.py
+hormigas/presentacion/videos/
