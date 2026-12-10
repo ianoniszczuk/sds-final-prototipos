@@ -92,8 +92,9 @@
 
 % Links de YouTube de las animaciones (versión de entrega). Completar al subirlas.
 \newcommand{\linkUna}{youtu.be/PENDIENTE-una-fuente}
-\newcommand{\linkA}{youtu.be/PENDIENTE-A}
-\newcommand{\linkAatr}{youtu.be/PENDIENTE-A-atrapada}
+\newcommand{\linkSoloUno}{youtu.be/PENDIENTE-solo-F1}
+\newcommand{\linkLasDos}{youtu.be/PENDIENTE-las-dos}
+\newcommand{\linkSoloDos}{youtu.be/PENDIENTE-solo-F2}
 \newcommand{\linkB}{youtu.be/PENDIENTE-B}
 \newcommand{\linkAcero}{youtu.be/PENDIENTE-A-sin-exploradoras}
 
@@ -151,13 +152,14 @@
       \end{block}
       \vspace{0.6em}
       \begin{itemize}\setlength\itemsep{0.7em}
+        \item \textquestiondown{}En qué fuente se estabiliza la colonia: en una, en la otra o en las dos?
         \item Óptima por caudal de comida: máximo de $Q$
         \item Óptima por tiempo de viaje: mínimo de $\langle T_v \rangle$
       \end{itemize}
     \column{0.48\textwidth}\centering
       \begin{tikzpicture}[scale=0.62]
         \begin{scope}
-          \node at (1,3.0) {\small\textbf{A (90°)}};
+          \node at (1,3.0) {\small\textbf{A (90$^\circ$)}};
           \fill[brown!60] (0,0) circle (0.2);
           \fill[green!50!black] (2,0) circle (0.17) node[below=3pt, font=\footnotesize] {$F_1$, $q_1 = 1$};
           \fill[green!50!black] (0,2) circle (0.17) node[right=3pt, font=\footnotesize] {$F_2$, $q_2$};
@@ -165,7 +167,7 @@
           \draw[dashed] (0,0)--(0,2) node[midway, left, font=\footnotesize] {$d$};
         \end{scope}
         \begin{scope}[xshift=5.2cm]
-          \node at (0,3.0) {\small\textbf{B (180°)}};
+          \node at (0,3.0) {\small\textbf{B (180$^\circ$)}};
           \fill[brown!60] (0,0.8) circle (0.2);
           \fill[green!50!black] (-2,0.8) circle (0.17) node[below=3pt, font=\footnotesize] {$F_1$};
           \fill[green!50!black] (2,0.8) circle (0.17) node[below=3pt, font=\footnotesize] {$F_2$};
@@ -344,7 +346,7 @@
         $I_0$ & 1 & $T_a = \ln(1000)/\lambda$ & \SI{138}{s} \\
         \midrule
         \multicolumn{4}{l}{\textbf{Variables}} \\
-        \multicolumn{2}{l}{Disposición} & \multicolumn{2}{l}{A (90°), B (180°)} \\
+        \multicolumn{2}{l}{Disposición} & \multicolumn{2}{l}{A (90$^\circ$), B (180$^\circ$)} \\
         \multicolumn{2}{l}{$q_2$} & \multicolumn{2}{l}{1, 4, 16, 64} \\
         \multicolumn{2}{l}{$\Pe$} & \multicolumn{2}{l}{(0); 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3} \\
         \midrule
@@ -368,9 +370,15 @@
         $\langle T_v \rangle$: promedio de los viajes completos en el estacionario
       \end{block}
     \column{0.43\textwidth}
-      \begin{itemize}\setlength\itemsep{0.8em}
-        \item Por punto: promedio sobre \realizaciones{} realizaciones
-        \item Barras de error: desvío estándar entre realizaciones
+      \begin{block}{Estado de una realización}
+        $f_2$: fracción de las entregas que vienen de $F_2$ desde \SI{\ttrans}{s}\\[2pt]
+        solo $F_1$: $f_2 < \umbral$\,\%\\
+        solo $F_2$: $f_2 > \umbralAlto$\,\%\\
+        las dos: en el medio
+      \end{block}
+      \begin{itemize}\setlength\itemsep{0.5em}
+        \item Por punto: \realizaciones{} realizaciones
+        \item $Q$: promedio y desvío estándar
         \item $\Pe^*$: máximo de $\langle Q \rangle$, mínimo de $\langle T_v \rangle$
         \item Control: una sola fuente
       \end{itemize}
@@ -397,33 +405,65 @@
     \item $Q$: pendiente del ajuste lineal}
 \end{frame}
 
-\begin{frame}{\textquestiondown{}Qué fuente usa la colonia?}
-  \begin{columns}[t]
-    \column{0.49\textwidth}\centering
-      \includegraphics[width=\textwidth]{entregas_A}\\
-      \small A, $q_2 = 16$, $\Pe = 0{,}01$: se queda con $F_2$
-    \column{0.49\textwidth}\centering
-      \includegraphics[width=\textwidth]{entregas_A_atrapada}\\
-      \small A, $q_2 = 16$, $\Pe = 0{,}02$: se queda con $F_1$
-  \end{columns}
-  \vspace{0.5em}
-  \centering Mismos parámetros, otra semilla: la elección se hace en los primeros minutos y después no cambia
+\begin{frame}{Tres estados estacionarios}
+  \figura{fraccion_tiempo_regimenes}{%
+    \item Fracción de las entregas que vienen de $F_2$, en ventanas de \SI{100}{s}
+    \item Una realización de cada estado, disposición A
+    \item El estado se elige en el transitorio y se sostiene hasta el final
+    \item Animaciones en las próximas diapositivas}
 \end{frame}
 
-\begin{frame}{Disposición A: la colonia elige $F_2$}
-  \animacion{foto_A_q16_pe0.02}{A_q16_pe0.02.mp4}{\linkA}{%
-    \item A, $q_2 = 16$, $\Pe = 0{,}02$
-    \item Al principio hay rastros a las dos fuentes
-    \item Las marcas de $F_2$ son 16 veces más fuertes y duran más
-    \item El rastro a $F_1$ se olvida}
+\begin{frame}{Estado 1: solo $F_1$}
+  \animacion{foto_regimen_solo_F1}{regimen_solo_F1.mp4}{\linkSoloUno}{%
+    \item A, $q_2 = 1$, $\Pe = 0$
+    \item Las dos fuentes son iguales
+    \item Gana el primer rastro que se arma: retroalimentación positiva
+    \item Al final casi no quedan hormigas fuera del rastro}
 \end{frame}
 
-\begin{frame}{Disposición A: la colonia queda en $F_1$}
-  \animacion{foto_A_q16_pe0.02_atrapada}{A_q16_pe0.02_atrapada.mp4}{\linkAatr}{%
-    \item Mismos parámetros, otra semilla
-    \item El rastro a $F_1$ es corto y directo y atrae a casi todas
-    \item El de $F_2$ se desvía y lleva lejos (rojo, abajo a la izquierda)
-    \item Retroalimentación positiva: gana el rastro que se usa}
+\begin{frame}{Estado 2: las dos fuentes}
+  \animacion{foto_regimen_las_dos}{regimen_las_dos.mp4}{\linkLasDos}{%
+    \item A, $q_2 = 1$, $\Pe = 0{,}3$
+    \item Dos rastros estables a la vez
+    \item Las exploradoras (naranja) vuelven a encontrar la fuente menos usada y refuerzan su rastro
+    \item Costo: muchas hormigas lejos de los rastros}
+\end{frame}
+
+\begin{frame}{Estado 3: solo $F_2$}
+  \animacion{foto_regimen_solo_F2}{regimen_solo_F2.mp4}{\linkSoloDos}{%
+    \item A, $q_2 = 16$, $\Pe = 0{,}05$
+    \item Las marcas de $F_2$ son 16 veces más intensas y duran más
+    \item El rastro a $F_1$ se olvida
+    \item La ida y la vuelta van por caminos distintos: el rastro forma un lazo}
+\end{frame}
+
+\begin{frame}{Mapa de estados: disposición A}
+  \includegraphics[width=\textwidth]{estados_pe_A}\\[0.4em]
+  \small
+  \begin{itemize}\setlength\itemsep{0.3em}
+    \item $q_2 = 1$: con $\Pe = 0$ la colonia suele quedar en una sola (\eAqUnoPeCero{} de \realizaciones{}, solo $F_1$/las dos/solo $F_2$); con $\Pe = 0{,}3$ usa las dos (\eAqUnoPeMax)
+    \item $q_2 = 64$: con poca exploración, solo $F_2$ (\eAqSesentaPeMin{} con $\Pe = 0{,}005$); al explorar más, $F_1$ vuelve a recibir algo (\eAqSesentaPeMax{} con $\Pe = 0{,}3$)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Cada realización: disposición A}
+  \includegraphics[width=\textwidth]{fraccion_semillas_A}\\[0.4em]
+  \small
+  \begin{itemize}\setlength\itemsep{0.3em}
+    \item Un punto por realización; bandas: solo $F_1$ (azul) y solo $F_2$ (naranja)
+    \item $q_2 = 64$: la fracción media de $F_2$ baja del \fAqSesentaPeMin{} al \fAqSesentaPeMax\,\% entre $\Pe = 0{,}005$ y $0{,}3$: las exploradoras reparten
+    \item El umbral cambia poco el resultado: con $q_2 = 1$ y $\Pe = 0{,}3$, \dosUmbralCinco{} realizaciones en las dos con umbral 5\,\% y \dosUmbralVeinte{} con 20\,\%
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Mapa de estados: disposición B}
+  \includegraphics[width=\textwidth]{estados_pe_B}\\[0.4em]
+  \small
+  \begin{itemize}\setlength\itemsep{0.3em}
+    \item Mismo patrón que A
+    \item $q_2 = 1$: \eBqUnoPeCero{} con $\Pe = 0$ y \eBqUnoPeMax{} con $\Pe = 0{,}3$
+    \item $q_2 = 64$: \eBqSesentaPeMin{} con $\Pe = 0{,}005$ y \eBqSesentaPeMax{} con $\Pe = 0{,}3$
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Estacionario}
@@ -449,19 +489,11 @@
     \item $\Pe = 0$ contra el máximo, $q_2 = 16$:\\ $\QceroA$ contra $\QoptA$}
 \end{frame}
 
-\begin{frame}{Qué fuente se usa: disposición A}
-  \figura{fraccion_f2_pe_A}{%
-    \item Fracción de las entregas que vienen de $F_2$
-    \item $q_2 = 1$: mitad y mitad, como debe ser
-    \item $q_2 = 64$: más del \fracMin\,\% para todo $\Pe$, también sin exploradoras
-    \item Las explotadoras sin rastro caminan al azar: al principio todas exploran}
-\end{frame}
-
 \begin{frame}{Disposición B}
   \animacion{foto_B_q16_pe0.02}{B_q16_pe0.02.mp4}{\linkB}{%
     \item B, $q_2 = 16$, $\Pe = 0{,}02$
     \item Fuentes en sentidos opuestos: los rastros no se cruzan
-    \item Igual que en A, la colonia se queda con una}
+    \item Con poca exploración, la colonia se queda con una}
 \end{frame}
 
 \begin{frame}{Caudal en función de $\Pe$: disposición B}
@@ -528,12 +560,13 @@
 % =============================================================================
 
 \begin{frame}{Conclusiones}
-  \begin{itemize}\setlength\itemsep{0.8em}
-    \item El caudal es máximo con la menor exploración barrida, $\Pe^* \approx 0{,}005$--$0{,}01$, para toda calidad y las dos disposiciones
-    \item Explorar más cuesta: con $\Pe = 0{,}3$ el caudal es el \caidaMin--\caidaMax\,\% del máximo. Solo el \exitoExpMin--\exitoExpMax\,\% de las salidas de una exploradora llega a una fuente (\exitoEplMin--\exitoEplMax\,\% de una explotadora)
-    \item $\Pe^*$ no se mueve con $q_2$ ni con la disposición, dentro de la resolución del barrido
-    \item Sin exploradoras la colonia igual encuentra la fuente rica casi siempre: las explotadoras sin rastro también caminan al azar
-    \item Lo que más pesa es la elección de los primeros minutos: con los mismos parámetros, una realización usa $F_2$ y otra queda en $F_1$
+  \small
+  \begin{itemize}\setlength\itemsep{0.6em}
+    \item La colonia termina en uno de tres estados: solo $F_1$, las dos o solo $F_2$. Cuál aparece depende de $\Pe$ y de la intensidad de la feromona de cada fuente ($q_2$)
+    \item Con poca exploración gana un solo rastro: el de la fuente mejor si $q_2$ es grande, cualquiera de los dos si son iguales
+    \item Explorar sostiene las dos fuentes: con $q_2 = 1$ y $\Pe = 0{,}3$, \eAqUnoPeMax{} (A) y \eBqUnoPeMax{} (B)
+    \item El caudal es máximo con poca exploración, $\Pe^* \approx 0{,}005$--$0{,}01$, para toda calidad y las dos disposiciones; con $\Pe = 0{,}3$ cae al \caidaMin--\caidaMax\,\% del máximo
+    \item Usar las dos fuentes no conviene para el caudal: cada exploradora llega a una fuente en el \exitoExpMin--\exitoExpMax\,\% de sus salidas (\exitoEplMin--\exitoEplMax\,\% una explotadora)
   \end{itemize}
 \end{frame}
 
@@ -571,9 +604,15 @@
     \item Mismo criterio que en A}
 \end{frame}
 
-\begin{frame}{Anexo: qué fuente se usa, disposición B}
-  \figura{fraccion_f2_pe_B}{%
-    \item Fracción de entregas de $F_2$}
+\begin{frame}{Anexo: cada realización, disposición B}
+  \includegraphics[width=\textwidth]{fraccion_semillas_B}\\[0.4em]
+  \small Un punto por realización; bandas: solo $F_1$ (azul) y solo $F_2$ (naranja)
+\end{frame}
+
+\begin{frame}{Anexo: fracción promedio de $F_2$, disposición A}
+  \figura{fraccion_f2_pe_A}{%
+    \item Promedio sobre realizaciones
+    \item Esconde los estados: un promedio de 50\,\% puede ser mitad de realizaciones en cada fuente}
 \end{frame}
 
 \begin{frame}{Anexo: tiempo de viaje, disposición B}
