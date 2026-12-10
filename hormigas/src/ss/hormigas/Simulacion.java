@@ -174,7 +174,8 @@ public final class Simulacion {
         } else if (ve(i, hx, hy, 0, 0)) {
             if (carga[i] > 0) {
                 ev.printf(Locale.ROOT, "%.2f E %d %d%n", t, i, carga[i]);
-                th[i] += Math.PI;
+                if (p.entregaAzar) th[i] = -Math.PI + 2 * Math.PI * azar.nextDouble();
+                else th[i] += Math.PI;
             } else {
                 ev.printf(Locale.ROOT, "%.2f V %d 0%n", t, i);
                 th[i] = salidaSinComida(th[i]);
@@ -208,7 +209,9 @@ public final class Simulacion {
         double hx = Math.cos(th[i]), hy = Math.sin(th[i]);
         if (f.sumar(x[i], y[i], hx, hy, p.radioVision, cosSemi, tablaExp, pasoTabla, t, k)
                 && (k[0] != 0 || k[1] != 0)) {
-            return Math.atan2(k[1], k[0]);
+            double angulo = Math.atan2(k[1], k[0]);
+            // Con eta = 0 no se sortea nada: la corrida es idéntica a la del motor sin esta opción.
+            return p.eta > 0 ? angulo + p.eta * (2 * azar.nextDouble() - 1) : angulo;
         }
         return ruido(th[i]);
     }

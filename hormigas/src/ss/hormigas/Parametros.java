@@ -24,10 +24,12 @@ public final class Parametros {
     public double lambda = 0.05;       // decaimiento temporal (1/s)
     public double lambdaTilde = 0.2;   // atenuación con la distancia (1/cm)
     public double alfa = 0.3;          // amplitud del ruido angular por paso (rad)
+    public double eta = 0.0;           // ruido angular de la que sigue un rastro (rad); 0 = sigue K exacto
     public double tau = 0.5;           // intervalo entre depósitos (s)
     public double autonomia = Double.NaN; // tiempo máximo de un tramo (s); si no se da, ln(1/corte)/λ
     public boolean llegadaCirculo = true;  // true: llega si el punto está a menos del radio de visión, en cualquier dirección
     public boolean salidaAzar = true;      // true: la que vuelve sin comida sale en una dirección al azar
+    public boolean entregaAzar = false;    // true: la que entrega sale en una dirección al azar (false: media vuelta, consigna)
     public boolean t0Deposito = true;      // true: t0 = instante del depósito (consigna); false: inicio del tramo de la hormiga
 
     // De la simulación
@@ -65,9 +67,11 @@ public final class Parametros {
         w.printf(l, "lambda_tilde %s%n", fmt(lambdaTilde));
         w.printf(l, "alfa %s%n", fmt(alfa));
         w.printf(l, "tau %s%n", fmt(tau));
+        w.printf(l, "eta %s%n", fmt(eta));
         w.printf(l, "autonomia %s%n", fmt(autonomia));
         w.printf(l, "llegada %s%n", llegadaCirculo ? "circulo" : "cono");
         w.printf(l, "salida_sin_comida %s%n", salidaAzar ? "azar" : "media_vuelta");
+        w.printf(l, "salida_con_comida %s%n", entregaAzar ? "azar" : "media_vuelta");
         w.printf(l, "t0_marca %s%n", t0Deposito ? "deposito" : "inicio_tramo");
         w.printf(l, "dt %s%n", fmt(dt));
         w.printf(l, "dt2 %s%n", fmt(dt2));

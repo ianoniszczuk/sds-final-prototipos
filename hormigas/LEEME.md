@@ -9,7 +9,7 @@
 3. El motor definitivo se escribe de cero con el estilo de los TPs de la cursada: output en archivo de texto, y análisis y animación como módulos separados. El lenguaje lo decide el grupo.
 4. Orden sugerido: hormigas y feromonas puntuales con el cell index method; control con una sola fuente y su animación; después C(t) y el caudal Q; recién entonces los barridos de P_e y q₂.
 
-Falta definir antes de barrer: I₀, λ, λ̃, α, τ, dt y T_sim. No hay ningún resultado medido con el modelo nuevo.
+El motor y el barrido definitivo ya existen (sección siguiente). Régimen vigente: N = 1000 y dirección al azar al salir del hormiguero; resultados en `datos/defensa_n1000/` y en `docs/DECISIONES.md` §13.
 
 ## Motor definitivo (Java) y análisis
 
@@ -28,6 +28,11 @@ analisis/          Python (.venv con numpy, matplotlib, imageio-ffmpeg)
   animar.py        animaciones y fotogramas de una corrida
   videos.py        corre y anima los casos de la presentación
   figuras_ppt.py   copia figuras a presentacion/ y escribe presentacion/numeros.tex
+  sondeo_ruido.py  sondeo de ruido, N y salida al azar (datos/sondeo_2026-12-10)
+  parcial.py       vista parcial de un barrido en curso
+  defensa_n1000.py tabla, figuras y números del barrido definitivo (datos/defensa_n1000)
+  agrupado_n1000.py  curva Q(Pe) juntando todos los q2 (datos/defensa_n1000/agrupado.txt)
+  videos_n1000.py  animaciones del régimen definitivo
 presentacion/      diapositivas (beamer); presentacion_entrega.tex y presentacion_oral.tex
 docs/guia_oral/    guía de estudio para la presentación y la oral (guia_oral.tex)
 out/               corridas y análisis (no se versiona)
@@ -41,6 +46,10 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib imageio-ffmpeg
 .venv/bin/python analisis/barrido.py tabla
 .venv/bin/python analisis/figuras.py todas
 .venv/bin/python analisis/dt.py
+# barrido definitivo (N = 1000, salida al azar; unas 3 horas) y su análisis
+.venv/bin/python analisis/barrido.py correr --carpeta barrido_n1000 --n 1000 --salida-con-comida azar --q2s 1,2,4,8,16,32,64 --semillas 10
+.venv/bin/python analisis/defensa_n1000.py tabla && .venv/bin/python analisis/defensa_n1000.py figuras && .venv/bin/python analisis/defensa_n1000.py numeros
+.venv/bin/python analisis/agrupado_n1000.py
 .venv/bin/python analisis/videos.py                         # animaciones (unos 5 min)
 .venv/bin/python analisis/figuras_ppt.py
 cd presentacion && tectonic presentacion_entrega.tex && tectonic presentacion_oral.tex

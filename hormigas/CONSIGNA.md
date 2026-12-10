@@ -57,7 +57,11 @@ r(t + dt) = r(t) + v · (cos θ(t), sen θ(t)) · dt
 
 La exploradora hace una caminata con ruido angular uniforme de amplitud α e ignora las feromonas de fuente. La explotadora sigue la suma vectorial K(t) de las feromonas que ve.
 
-**Ida y vuelta.** Al llegar a una fuente, la hormiga carga comida, da media vuelta y regresa al hormiguero. La vuelta es la misma situación invertida: sigue la suma vectorial de las feromonas de retorno. Vale para los dos estados. Al entregar en el hormiguero da media vuelta y vuelve a sortear su estado.
+**Ida y vuelta.** Al llegar a una fuente, la hormiga carga comida, da media vuelta y regresa al hormiguero. La vuelta es la misma situación invertida: sigue la suma vectorial de las feromonas de retorno. Vale para los dos estados.
+
+**Salida del hormiguero.** Cada vez que una hormiga sale del hormiguero (al inicio, después de entregar y después de volver sin comida) sortea su estado y una dirección al azar, θ ~ U[−π, π] **(propuesto)**. La media vuelta queda solo para la fuente.
+
+**Autonomía.** Si un tramo dura más que T_a = ln(1000)/λ, la vida de una marca de calidad 1, la hormiga vuelve al hormiguero en línea recta sin depositar **(propuesto)**.
 
 ### Feromona
 
@@ -86,7 +90,7 @@ La suma recorre las feromonas del tipo que corresponde (φ a la ida, R a la vuel
 
 Si no hay ninguna marca del tipo buscado en el cono, la hormiga se mueve como una exploradora (ruido U[−α, α]) hasta volver a ver alguna **(propuesto)**.
 
-Una hormiga llega a una fuente o al hormiguero cuando lo tiene dentro de su cono de visión **(propuesto)**. Las fuentes, el hormiguero y las hormigas no tienen radio propio: no son parámetros del modelo.
+Una hormiga llega a una fuente o al hormiguero cuando está a menos de 8 cm (el radio del cono), en cualquier dirección **(propuesto)**. Las fuentes, el hormiguero y las hormigas no tienen radio propio: no son parámetros del modelo.
 
 La búsqueda de las marcas dentro del radio de 8 cm se resuelve con el cell index method.
 
@@ -97,8 +101,8 @@ La búsqueda de las marcas dentro del radio de 8 cm se resuelve con el cell inde
 | Parámetro | Valores |
 |---|---|
 | Disposición de las fuentes | A (90°) y B (180°) |
-| Calidad q₂, con q₁ = 1 fijo | 1, 2, 4, 8, 16, 32, 64 (el barrido usa 1, 4, 16, 64 por tiempo de cómputo; ver `docs/DECISIONES.md` §7) |
-| Probabilidad de explorar P_e | 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3 **(propuesto)** |
+| Calidad q₂, con q₁ = 1 fijo | 1, 2, 4, 8, 16, 32, 64 |
+| Probabilidad de explorar P_e | 0 (referencia sin exploradoras); 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3 **(propuesto)** |
 
 P_e se barre en forma discreta, con unos pocos valores representativos del rango (0; 0,3), no como un continuo. Si el óptimo cae entre dos valores, se puede agregar alguno intermedio en esa zona.
 
@@ -106,24 +110,26 @@ P_e se barre en forma discreta, con unos pocos valores representativos del rango
 
 | Parámetro | Valor |
 |---|---|
-| N, cantidad de hormigas | 300 |
+| N, cantidad de hormigas | 1000 **(propuesto;** el pizarrón decía 300, ver el punto 13 del final**)** |
 | v, rapidez | 8,5 cm/s |
 | Cono de visión | 45°, 8 cm |
 | Corte de la feromona | I/I₀ < 1/1000 |
 | q₁ | 1 |
 | d, distancia hormiguero–fuente | 1,5 m **(propuesto)** |
 | L, lado del recinto | 5 m **(propuesto)** |
-| I₀, λ, λ̃, α, τ | A definir y justificar en la presentación |
+| I₀, λ, λ̃, α, τ | 1; 0,05 s⁻¹; 0,2 cm⁻¹; 0,3 rad; 0,5 s **(propuesto)**. Justificar en la presentación |
+| T_a, autonomía | ln(1000)/λ = 138 s (no es un parámetro libre) |
 
 ### De la simulación
 
-dt, dt₂, T_sim y cantidad de realizaciones. Justificar dt y verificar que T_sim alcanza el estacionario. Usar al menos 10 realizaciones por punto **(propuesto)**.
+dt, dt₂, T_sim y cantidad de realizaciones. Justificar dt y verificar que T_sim alcanza el estacionario. Usar al menos 10 realizaciones por punto **(propuesto)**. Valores usados: dt = 0,1 s, T_sim = 2400 s, 10 realizaciones.
 
 ## Observables
 
 - **Comida acumulada C(t):** suma de las entregas en el hormiguero hasta t, cada una pesada por la calidad q_i de la fuente de la que viene.
 - **Caudal estacionario Q:** pendiente de C(t) en el tramo estacionario, C ≈ Q·t, obtenida por regresión lineal. Es el observable escalar principal.
 - **Tiempo de viaje T_v:** tiempo entre dos cambios de tramo de una hormiga. Se registran por separado la ida (hormiguero → fuente i) y la vuelta (fuente i → hormiguero). El escalar es ⟨T_v⟩ en el estacionario.
+- **Fracción de entregas de F₂ (propuesto):** entregas que vienen de F₂ sobre el total, en el tramo estacionario. Dice cómo se reparte la colonia entre las dos fuentes y permite verificar que las dos mantienen caudal.
 
 ## Puntos a resolver
 
@@ -137,7 +143,7 @@ Para cada estudio se debe mostrar una animación característica, la evolución 
 
 **d)** Para cada disposición, mostrar el histograma de T_v de un caso representativo, con ⟨T_v⟩ marcado. Graficar ⟨T_v⟩ en función de P_e con barras de error, una curva por cada q₂. Determinar la P_e óptima por tiempo de viaje como el mínimo de ⟨T_v⟩ y compararla con la del punto c). Indicar qué definición de T_v se usa (ida, vuelta o ambas) y si la elección cambia el resultado.
 
-**e)** Graficar P_e* en función de q₂ para las dos disposiciones en una misma figura **(propuesto)**. Discutir cómo depende la exploración óptima de la calidad y del ángulo entre las fuentes.
+**e)** Graficar P_e* en función de q₂ para las dos disposiciones en una misma figura **(propuesto)**. Discutir cómo depende la exploración óptima de la calidad y del ángulo entre las fuentes. Graficar también la fracción de entregas de F₂ en función de q₂ y compararla con el reparto proporcional a la calidad, q₂/(q₁ + q₂) **(propuesto)**.
 
 **f) Opcional.** Fuentes agotables: las dos fuentes arrancan con la misma cantidad de comida M y distinta calidad. El observable pasa a ser el tiempo hasta que se agotan, en función de P_e. Agrega un parámetro (M).
 
@@ -159,9 +165,11 @@ c- El código del motor de simulación y el código de análisis de resultados.
 4. **d = 1,5 m y L = 5 m**, tomados del prototipo. La distancia igual para las dos fuentes es el punto de partida elegido; no la fijó la cátedra.
 5. **P_e es el eje de los gráficos**, barrido en valores discretos. Confirmado por el grupo el 2026-12-08; sale de la pregunta y de los gráficos del pizarrón (Q y ⟨T_v⟩ contra P_e).
 6. **Punto e)**, la cantidad mínima de realizaciones y los valores concretos de P_e: no están en el pizarrón. Los valores de P_e son los del barrido del prototipo más el extremo 0,3.
-7. **Riesgo.** En el prototipo anterior (otro modelo de feromona, `VEREDICTO.md`), el máximo de recolección en función de la exploración apareció solo cuando la fuente rica llegaba después. Con las dos fuentes desde t = 0 no está comprobado que Q(P_e) tenga un máximo interior. **Resultado (2026-12-09):** con el modelo nuevo tampoco aparece; el máximo está en el borde inferior del rango (P_e = 0,005–0,01). Ver `BITACORA.md`.
+7. **Riesgo.** En el prototipo anterior (otro modelo de feromona, `VEREDICTO.md`), el máximo de recolección en función de la exploración apareció solo cuando la fuente rica llegaba después. Con las dos fuentes desde t = 0 no está comprobado que Q(P_e) tenga un máximo interior. **Resultado (2026-12-09):** con el modelo nuevo tampoco aparece; el máximo está en el borde inferior del rango (P_e = 0,005–0,01). Ver `BITACORA.md`. **Resultado (2026-12-10), con N = 1000 y salida al azar:** tampoco. Q es una meseta entre P_e = 0 y 0,05 y cae después; con P_e = 0,3 se pierde un 39 % (`datos/defensa_n1000/agrupado.txt`, 140 corridas por valor de P_e).
 8. **Autonomía T_a = ln(1000)/λ = 138 s** (agregada por el grupo). Una hormiga cuyo tramo dura más que eso vuelve al hormiguero en línea recta, sin dejar marcas. Sin ella las exploradoras perdidas caminan para siempre. No es un parámetro nuevo: es la vida de una marca de calidad 1. `docs/DECISIONES.md` §3.
-9. **Salida sin comida** (agregada por el grupo). Una hormiga que vuelve sin comida sale de nuevo con dirección al azar y vuelve a sortear e o E. `docs/DECISIONES.md` §4.
+9. **Salida del hormiguero con dirección al azar** (agregada por el grupo). Toda hormiga que sale del hormiguero, haya entregado comida o no, sortea una dirección al azar y vuelve a sortear e o E. El pizarrón no dice con qué dirección sale. Con media vuelta al entregar, en parte de las realizaciones la colonia se queda en una sola fuente. `docs/DECISIONES.md` §4 y §13.
 10. **t₀ de la intensidad** es el instante en que se deposita cada marca, como dice la consigna. Se probó t₀ = inicio del tramo y no cambia nada importante. `docs/DECISIONES.md` §2.
 11. **Valores de I₀, λ, λ̃, α, τ** elegidos por el grupo: 1; 0,05 s⁻¹; 0,2 cm⁻¹; 0,3 rad; 0,5 s. Justificación y sondeo en `docs/DECISIONES.md` §6.
 12. **P_e = 0** se corre como referencia (sin exploradoras), además del rango de la tabla.
+13. **N = 1000 en lugar de 300.** Con N = 300 el rastro no llega a un régimen estacionario: el caudal por hormiga salta de 0,007 (N = 300) a 0,016–0,018 (N = 600 a 2000) y el desvío entre realizaciones era de 17–89 % de la media. Con N = 1000 es de 23 % (mediana). Sondeo con 4 realizaciones y q₂ = 1 en `datos/sondeo_2026-12-10/`; `docs/DECISIONES.md` §13.
+14. **Fracción de entregas de F₂** como tercer observable y su gráfico contra q₂: no están en el pizarrón.

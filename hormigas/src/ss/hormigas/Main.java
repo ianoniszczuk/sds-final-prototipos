@@ -48,9 +48,11 @@ public final class Main {
                 case "--lambda-tilde" -> p.lambdaTilde = Double.parseDouble(v);
                 case "--alfa" -> p.alfa = Double.parseDouble(v);
                 case "--tau" -> p.tau = Double.parseDouble(v);
+                case "--eta" -> p.eta = Double.parseDouble(v);
                 case "--autonomia" -> p.autonomia = Double.parseDouble(v);
                 case "--llegada" -> p.llegadaCirculo = v.equals("circulo");
                 case "--salida-sin-comida" -> p.salidaAzar = v.equals("azar");
+                case "--salida-con-comida" -> p.entregaAzar = v.equals("azar");
                 case "--t0-marca" -> p.t0Deposito = v.equals("deposito");
                 case "--dt" -> p.dt = Double.parseDouble(v);
                 case "--dt2" -> p.dt2 = Double.parseDouble(v);
@@ -74,7 +76,9 @@ public final class Main {
                   --pe P                probabilidad de salir como exploradora
                   --n --v --lado --distancia --radio-vision --apertura --corte
                   --i0 --lambda --lambda-tilde --alfa --tau --autonomia
-                  --llegada circulo|cono  --salida-sin-comida azar|media_vuelta  --t0-marca tramo|deposito
+                  --eta H               ruido angular U[−H, H] de la que sigue un rastro (0: sin ruido)
+                  --llegada circulo|cono  --salida-sin-comida azar|media_vuelta  --salida-con-comida azar|media_vuelta
+                  --t0-marca tramo|deposito
                   --dt --dt2 --dt-feromonas --t-sim --semilla --celda
                   --salida DIR          carpeta de salida (estatico, estados, eventos, resumen)""";
     }

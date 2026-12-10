@@ -631,3 +631,186 @@ primeros minutos (con los mismos parámetros, la semilla 8 da Q = 101 y la 1 da 
 Animaciones: las corridas de 1200 s no repiten la del barrido con la misma semilla, porque el peso
 de las marcas usa T_sim/2 como referencia y el redondeo cambia. Las semillas de las animaciones se
 eligieron entre 24 corridas de 1200 s (`out/buscar`); la semilla 14 queda en F₁.
+
+## 2026-12-10 — Ruido al seguir el rastro y búsqueda de un régimen con las dos fuentes
+
+**Lo que se verificó en el motor (`Simulacion.direccion`).** El ruido angular U[−α, α] se
+aplica solo a la exploradora en la ida y a cualquier hormiga sin marcas en el cono. La hormiga
+que sigue un rastro toma exactamente el ángulo de K: no tiene ningún error. Con realimentación
+positiva y sin error, la colonia se queda con la fuente que ganó al principio (biestabilidad
+anotada el 2026-12-09).
+
+**Qué se va a probar.** Se agrega al motor una opción `--eta`: la que sigue un rastro toma
+ángulo de K + U[−η, η]. Con η = 0 el motor es idéntico al del barrido (no se sortea nada
+extra). Sondeo corto: A, P_e = 0,02, q₂ ∈ {1, 4}, 2400 s, 4 semillas, ventana [1200, 2400] s.
+También, con η = 0, se prueban λ, λ̃, apertura del cono, α y N.
+
+**Hipótesis (escritas antes de correr).**
+1. Con η = 0 cada corrida queda en una sola fuente: la fuente minoritaria aporta menos del
+   10 % de las entregas en la mayoría de las semillas.
+2. Con η intermedio (0,1 a 0,4 rad) las hormigas se salen del rastro seguido y las dos fuentes
+   quedan con rastro: la minoritaria supera el 20 % con q₂ = 1, y Q cambia poco entre la
+   primera y la segunda mitad de la ventana.
+3. Con η grande (≥ 0,8 rad) el rastro se pierde y Q cae al nivel de la búsqueda al azar.
+4. Con q₂ = 4 hace falta más η que con q₂ = 1 para que F₁ conserve caudal.
+5. De los otros parámetros, espero que solo una memoria más corta (λ mayor) o un cono más
+   ancho cambien el reparto; λ̃ y N no.
+
+**Hipótesis para la segunda tanda (escritas antes de correrla).** En la primera tanda, N = 1000
+fue la única configuración con las cuatro semillas repartidas (fuente minoritaria 10–40 %).
+6. Con N menor (50, 100) el rastro tarda más en formarse o no se forma: menos entregas por
+   hormiga, más abandonos y deriva lejos de 1. Con N mayor (2000) el reparto mejora.
+7. Cada hormiga que entrega da media vuelta y vuelve por el mismo rastro, así que solo cambia
+   de fuente si se pierde o sale como exploradora. Si al entregar sale en una dirección al azar
+   (`--salida-con-comida azar`, regla que no está en la consigna), espero más reparto entre
+   fuentes con q₂ = 1 y menos caudal.
+
+### Resultados del sondeo (2026-12-10)
+
+Todo con A, P_e = 0,02, 2400 s, 4 semillas por configuración, ventana [1200, 2400] s
+(`analisis/sondeo_ruido.py`; tablas por semilla en `datos/sondeo_2026-12-10/tabla_*.csv`).
+Con 4 semillas esto es un sondeo: sirve para ver qué cambia de régimen, no para dar valores.
+"Menor" es la fracción de las entregas que aporta la fuente minoritaria de cada corrida;
+"deriva" es Q de la segunda mitad de la ventana sobre Q de la primera.
+
+**Ruido al seguir el rastro (η), N = 300, q₂ = 1.**
+
+| η (rad) | Q | Entregas | Deriva | Menor, por semilla |
+|---|---|---|---|---|
+| 0 | 2,1 ± 1,3 | 2464 | 1,51 | 0,12 0,05 0,10 0,17 |
+| 0,05 | 5,4 ± 0,4 | 6466 | 1,01 | 0,33 0,09 0,01 0,42 |
+| 0,1 | 5,1 ± 2,7 | 6155 | 0,99 | 0,00 0,40 0,01 0,03 |
+| 0,2 | 3,3 ± 2,1 | 3921 | 1,20 | 0,01 0,03 0,41 0,01 |
+| 0,25 a 0,8 | 0,1 a 0,3 | 150 a 330 | ≈ 1 | 0,42 a 0,50 |
+
+- Hipótesis 1 (η = 0 queda en una fuente): se cumple con q₂ = 1 (minoritaria ≤ 17 %); con
+  q₂ = 4 dos de cuatro semillas tienen 31–33 %.
+- Hipótesis 2 (η intermedio reparte): **no se cumple.** Un ruido chico (0,05–0,1) sube el caudal
+  y lo vuelve estacionario, pero el reparto sigue dependiendo de la semilla.
+- Hipótesis 3 (η grande rompe el rastro): se cumple, y antes de lo esperado: entre 0,2 y 0,25 rad
+  el caudal cae 10 veces. El semiángulo del cono es 0,39 rad. El reparto parejo de ahí en adelante
+  es el de la búsqueda al azar, no el de dos rastros.
+- Hipótesis 4: no se ve diferencia entre q₂ = 1 y 4.
+
+**Otros parámetros con η = 0, N = 300.** λ = 0,1 y 0,2, apertura de 90° y 150° y α = 1 no dan
+un régimen distinto (deriva de 1,5 a 5,5 o reparto dependiente de la semilla). λ̃ = 1 cm⁻¹ rompe el
+rastro (Q = 0,2). **λ̃ = 0** da Q = 6,0 ± 0,8 con q₂ = 1, deriva 1,04 y 326 abandonos (contra
+1548). Hipótesis 5: no se cumple; lo que cambió el régimen fueron N y λ̃, no λ ni el cono.
+
+**Cantidad de hormigas (η = 0, q₂ = 1).**
+
+| N | Q | Q/N | Entregas | Deriva |
+|---|---|---|---|---|
+| 30 | 0,03 | 0,001 | 32 | 0,93 |
+| 100 | 0,5 ± 0,7 | 0,005 | 546 | 2,82 |
+| 300 | 2,1 ± 1,3 | 0,007 | 2464 | 1,51 |
+| 600 | 9,3 ± 2,3 | 0,016 | 11379 | 0,95 |
+| 1000 | 18,3 ± 2,8 | 0,018 | 21986 | 1,07 |
+| 2000 | 34,1 ± 12,3 | 0,017 | 41344 | 1,03 |
+
+- Hipótesis 6: se cumple. Con N = 30 no se forma rastro; con 100 y 300 el caudal todavía crece
+  al final de la corrida; desde 600 es estacionario y el caudal por hormiga se satura en ≈ 0,017 s⁻¹
+  (el máximo con viajes directos es v/(2d) = 0,028). **N = 300, el valor del barrido, está en la
+  zona donde el rastro no termina de formarse**: eso explica las barras de error grandes y que
+  C(t) siga curvándose.
+- Aun con N grande el reparto entre fuentes no es estacionario a tiempos largos: mirando las
+  entregas cada 300 s, con N = 1000 y 2000 hay semillas donde una fuente se queda de a poco con
+  todo (por ejemplo N = 2000, semilla 3: F₂ pasa de 1031 a 17 entregas por tramo).
+
+**Salida en dirección al azar después de entregar** (`--salida-con-comida azar`, regla agregada).
+
+| Configuración | Q | Deriva | Menor, por semilla | Abandonos |
+|---|---|---|---|---|
+| N = 300, q₂ = 1 | 1,1 ± 0,4 | 0,99 | 0,45 0,45 0,30 0,18 | 1740 |
+| N = 1000, q₂ = 1 | 8,3 ± 2,6 | 1,05 | 0,47 0,44 0,45 0,28 | 3441 |
+| N = 1000, q₂ = 4 | 17,8 ± 3,3 | 1,22 | 0,22 0,28 0,30 0,07 | 4341 |
+
+- Hipótesis 7: se cumple. Es la única variante en la que las cuatro semillas mantienen las dos
+  fuentes, y con q₂ = 4 la fuente rica se lleva el 78 % de las entregas. El costo: la mitad del
+  caudal y el triple de abandonos. En el fotograma (`datos/sondeo_2026-12-10/foto_n1000_q4_salida_azar.png`)
+  los rastros son lazos largos y hay varios por fuente; con media vuelta
+  (`foto_n1000_q4_media_vuelta.png`) hay un rastro limpio a cada fuente.
+
+**No comprobado:** nada de esto con más de 4 semillas ni más de 2400 s; la disposición B; cómo
+cambia la curva Q(P_e) con N = 1000; N entre 300 y 600.
+
+## 2026-12-10 (sigue) — Barrido en el régimen nuevo: N = 1000 y salida al azar
+
+**Decisión del usuario:** la dirección al azar se sortea solo al salir del hormiguero a buscar
+comida (después de entregar, igual que al arrancar y al volver sin comida). En la fuente sigue la
+media vuelta. Se pasa el estudio a N = 1000, donde el rastro se forma (sondeo de arriba).
+
+**Barrido:** A y B, q₂ ∈ {1, 2, 4, 8, 16, 32, 64}, P_e ∈ {0; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2;
+0,3}, control con una fuente, 10 semillas, 2400 s, ventana [1200, 2400] s. 1200 corridas en
+`out/barrido_n1000`, tabla en `out/analisis/barrido_n1000.csv`. Los demás parámetros, como en
+`docs/DECISIONES.md`.
+
+**Hipótesis (escritas antes de correr).**
+1. Las dos fuentes mantienen caudal en casi todas las corridas: la minoritaria aporta más del
+   5 % de las entregas en más del 80 % de las corridas con q₂ ≤ 4.
+2. La fracción de entregas de F₂ crece con q₂ (≈ 0,5 con q₂ = 1, > 0,9 con q₂ = 64) y depende
+   poco de P_e.
+3. Q baja con P_e para todo q₂, sin máximo interior: como toda hormiga sale en una dirección al
+   azar, la explotadora ya explora hasta cruzarse con un rastro. Si aparece un máximo interior,
+   espero que sea con q₂ ≥ 16.
+4. La barra de error relativa de Q es menor que con N = 300 (allá, 17–89 % de la media): espero
+   menos del 30 % en la mayoría de los puntos.
+5. Entre A y B no espero diferencia en P_e*; sí puede haberla en la fracción de F₂, porque en A
+   los rastros salen cerca uno del otro.
+
+## 2026-12-10 (sigue) — Resultados del barrido con N = 1000 y salida al azar
+
+Terminaron las 1200 corridas (10 semillas por punto, 2400 s, ventana [1200, 2400] s). Tabla por
+corrida en `datos/defensa_n1000/barrido_n1000.csv`, medias por punto en
+`datos/defensa_n1000/resumen.txt`, curvas agrupadas en `datos/defensa_n1000/agrupado.txt`
+(`analisis/agrupado_n1000.py`) y figuras en `datos/defensa_n1000/figuras/`
+(`analisis/defensa_n1000.py tabla | figuras | numeros`).
+
+**Contraste con las hipótesis de la entrada anterior.**
+
+1. **Cumplida.** Con q₂ ≤ 4 la fuente minoritaria aporta más del 5 % de las entregas en las 480
+   corridas (100 %; esperaba más del 80 %). La minoritaria nunca baja del 8 % en promedio ni
+   siquiera con q₂ = 64.
+2. **Cumplida a medias.** La fracción de F₂ crece con q₂ y no depende de P_e, pero satura antes
+   de lo que esperaba: juntando todos los P_e (80 corridas por punto), en A va de 0,505 ± 0,016
+   (q₂ = 1) a 0,882 ± 0,009 (q₂ = 64) y en B de 0,477 ± 0,015 a 0,819 ± 0,011. No llega a 0,9 y
+   queda siempre por debajo del reparto proporcional q₂/(1 + q₂) (0,985 con q₂ = 64).
+3. **Cumplida.** No hay máximo interior distinguible. Con 10 semillas, el P_e del máximo salta
+   entre 0,005 y 0,1 según q₂ y su rango indistinguible llega casi siempre al borde 0,005
+   (`resumen.txt`, bloque de óptimos). Agrupando todos los q₂ (Q relativo a la media de cada
+   grupo, 140 corridas por P_e): 1,14 ± 0,02 (P_e = 0); 1,13 ± 0,03 (0,005); 1,09 ± 0,02 (0,01);
+   1,10 ± 0,02 (0,02); 1,08 ± 0,02 (0,05); 0,97 ± 0,02 (0,1); 0,80 ± 0,02 (0,2); 0,69 ± 0,01
+   (0,3). Es una meseta hasta P_e ≈ 0,05 y una caída después: con P_e = 0,3 se pierde un 39 %
+   del caudal respecto de P_e = 0. La diferencia entre 0 y 0,05 es de 0,06 ± 0,03, menos de dos
+   errores estándar: no alcanza para decir que la meseta baja. Tampoco apareció un máximo con
+   q₂ ≥ 16.
+4. **Cumplida.** El desvío relativo de Q entre semillas tiene mediana 23 % (mínimo 8 %, máximo
+   37 %) y es menor que 30 % en el 92 % de los 112 puntos. Con N = 300 era 17–89 %.
+5. **Cumplida.** La curva agrupada de A y la de B coinciden dentro del error en todos los P_e
+   (`agrupado.txt`). La fracción de F₂ sí difiere: A queda por encima de B para todo q₂ ≥ 2, y la
+   diferencia crece con q₂ (0,04 con q₂ = 2 a 4; 0,06–0,07 con q₂ ≥ 16; error estándar de cada
+   una ≈ 0,015).
+
+**Otros números.**
+
+- Dos fuentes iguales rinden más que una, pero no el doble: Q = 7,32 ± 0,17 (q₂ = 1, 160
+  corridas) contra 4,49 ± 0,14 (una fuente, 80 corridas), un factor 1,6.
+- ⟨T_v⟩ no muestra dependencia con P_e: las medias por punto van de 39 s a 69 s con desvíos de
+  5 a 22 s, y el P_e del mínimo no se repite entre q₂ vecinos. Todas están muy por encima de
+  d/v = 17,6 s. Como observable para definir un óptimo, con estos datos no sirve.
+- Los abandonos por autonomía suben con P_e (3511 por corrida con P_e = 0, 5041 con P_e = 0,3)
+  y las entregas bajan (8827 a 5349), en `agrupado.txt`.
+- Estacionariedad: la deriva (Q de la segunda mitad de la ventana sobre el de la primera) tiene
+  mediana 1,07 y percentiles 10–90 de 0,84 a 1,41. El caudal todavía sube un poco dentro de la
+  ventana; no es un estacionario estricto.
+
+**Lectura.** En este régimen explorar no aporta: las dos fuentes se encuentran en segundos y la
+salida al azar del hormiguero ya reparte a las explotadoras. Hasta P_e ≈ 0,05 el costo no se
+distingue del ruido; a partir de 0,1 cada exploradora es una hormiga que pierde el rastro y
+vuelve sin comida. La respuesta a la pregunta del pizarrón, para estas posiciones y calidades,
+es que P_e óptima es cualquier valor entre 0 y 0,05, y que no depende de q₂ ni de la
+disposición.
+
+**No comprobado:** si la meseta baja de verdad entre 0 y 0,05 (harían falta más semillas); si
+aparece un máximo interior cuando una fuente es difícil de encontrar (lejana, o que aparece
+después); corridas de más de 2400 s; la sensibilidad a la autonomía.

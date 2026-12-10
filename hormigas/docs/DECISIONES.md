@@ -2,7 +2,13 @@
 
 Registro de cada decisión que no está fijada en `CONSIGNA.md` o en el pizarrón: qué se
 decidió, por qué, qué se probó y descartó, y qué conviene revisar entre todos o confirmar con
-la cátedra. Las pruebas citadas están en `BITACORA.md` (entrada del 2026-12-09).
+la cátedra. Las pruebas citadas están en `BITACORA.md` (entradas del 2026-12-09 y del
+2026-12-10).
+
+**Régimen vigente (desde el 2026-12-10):** N = 1000 y dirección al azar en toda salida del
+hormiguero (§13). Las pruebas de las secciones 1 a 7 se hicieron con N = 300 y media vuelta al
+entregar: sirven para justificar cada decisión, pero sus valores de Q no son los del barrido
+definitivo.
 
 Unidades del motor: centímetros y segundos.
 
@@ -62,13 +68,18 @@ línea recta (integración de camino).
 
 **Revisar.** Es una regla que no está en el pizarrón. Va en la lista de cosas a confirmar.
 
-## 4. Salida después de volver sin comida
+## 4. Salida del hormiguero: dirección al azar
 
-**Decisión.** La hormiga que vuelve sin comida (por autonomía) sale de nuevo en una
-dirección al azar, θ ~ U[−π, π]. La que entrega comida da media vuelta, como dice la consigna.
+**Decisión.** Toda hormiga que sale del hormiguero lo hace en una dirección al azar,
+θ ~ U[−π, π]: al inicio, después de volver sin comida y, desde el 2026-12-10, también después
+de entregar. En la fuente sigue la media vuelta. En el motor es la opción
+`--salida-con-comida azar`; el valor por defecto sigue siendo `media_vuelta` para poder repetir
+las pruebas anteriores.
 
 **Por qué.** Con media vuelta, la que se perdió vuelve a salir hacia el mismo lugar donde se
-perdió. Se probó junto con el punto 1.
+perdió (probado junto con el punto 1). Y la que entregó vuelve siempre al mismo rastro: en
+parte de las realizaciones la colonia se queda en una sola fuente. Con salida al azar cada viaje vuelve a elegir entre los dos
+rastros (§13).
 
 ## 5. Cono de visión: 45° de apertura total
 
@@ -89,7 +100,7 @@ literal.
 | τ | 0,5 s | Una marca cada v·τ = 4,25 cm: unas dos marcas de un mismo rastro dentro del cono de 8 cm |
 | T_a | 138 s | ln(1000)/λ (punto 3) |
 | d, L | 150 cm, 500 cm | De la consigna |
-| N, v | 300, 8,5 cm/s | De la consigna |
+| N, v | 1000, 8,5 cm/s | v de la consigna; N era 300 y se subió a 1000 (§13) |
 
 **Probado con el modelo final** (A, q₂ = 8, P_e = 0,02, 1 h, 4 semillas por punto;
 `out/sondeo3`). Q medio ± desvío entre semillas:
@@ -144,6 +155,11 @@ corridas por JVM (`Main --lote`) para no pagar el arranque de Java en cada una.
 q₂ ∈ {1, 4, 16, 64} y 10 semillas por punto (720 corridas). Con 7 valores de q₂ y 20 semillas
 el cálculo daba casi una hora. Un factor 4 entre valores de q₂ alcanza para ver cómo se mueve
 el óptimo; con 10 semillas el error del promedio es un tercio del desvío.
+
+**Barrido definitivo (2026-12-10).** Con N = 1000 cada corrida tarda unas diez veces más: las
+1200 corridas (A y B, los 7 valores de q₂, 8 valores de P_e con el 0, control con una fuente,
+10 semillas) llevaron unas 3 horas con 10 procesos. Quedan en `out/barrido_n1000` (no
+versionado, 2,4 GB) y su tabla en `datos/defensa_n1000/barrido_n1000.csv`.
 
 ## 8. Orden de las operaciones en un paso
 
@@ -207,3 +223,49 @@ invalidaría el barrido.
 - **T_v**: duración de cada tramo completo (ida S→F, vuelta F→E) que termina después de
   T_trans. Las idas que terminan en abandono no son viajes completos y no entran.
 - **Barras de error**: desvío estándar entre realizaciones.
+
+## 13. Régimen definitivo: N = 1000 y salida al azar
+
+**Decisión.** El estudio se hace con N = 1000 hormigas y dirección al azar en toda salida del
+hormiguero. El resto de los parámetros no cambia.
+
+**Por qué N = 1000.** Con N = 300 el rastro no llega a ser estacionario y el desvío de Q entre
+semillas era de 17 a 89 % de la media. El caudal por hormiga tiene una transición en N (A,
+q₂ = 1, P_e = 0,02, media vuelta, 4 semillas, 2400 s; `datos/sondeo_2026-12-10/tabla_n.csv`,
+`tabla_eta.csv` para N = 300 y `tabla_n_mas.csv` para N = 1000, este último con η = 0,05):
+
+| N | 30 | 100 | 300 | 600 | 1000 | 2000 |
+|---|---|---|---|---|---|---|
+| Q/N (s⁻¹) | 0,001 | 0,005 | 0,007 | 0,016 | 0,018 | 0,017 |
+
+N = 300 cae en la zona de transición; desde 600 el caudal por hormiga ya no depende de N.
+
+**Por qué salida al azar.** Con N = 1000 y media vuelta al entregar hay rastros limpios, pero en
+parte de las semillas la colonia se queda en una sola fuente (con q₂ = 1, la minoritaria aporta
+1 % o menos en 2 de 4 semillas; `tabla_n_mas.csv`). Con salida al azar la minoritaria aporta
+entre 28 y 47 % en las 4 semillas (`tabla_azar.csv`), a costa de la mitad del caudal y el triple
+de abandonos. Fotogramas
+de las dos variantes en `datos/sondeo_2026-12-10/`.
+
+**Qué más se probó y no cambió el régimen** (mismo sondeo): ruido angular en la explotadora
+(`--eta`; con 0,05–0,1 rad mejora algo el caudal, entre 0,2 y 0,25 rad el rastro se rompe), λ,
+la apertura del cono y α. El motor quedó con η = 0.
+
+**Resultados del barrido** (1200 corridas, 10 semillas por punto; `datos/defensa_n1000/`:
+`resumen.txt` por punto, `agrupado.txt` juntando q₂, figuras en `figuras/`):
+
+- Las dos fuentes mantienen caudal: con q₂ ≤ 4 la minoritaria aporta más del 5 % de las entregas
+  en las 480 corridas.
+- La fracción de entregas de F₂ crece con q₂ y no depende de P_e: de 0,51 (q₂ = 1) a 0,88
+  (q₂ = 64) en A y de 0,48 a 0,82 en B. Siempre por debajo del reparto proporcional q₂/(1 + q₂).
+- Q no tiene máximo interior en P_e: meseta entre 0 y 0,05 y caída después. Relativo a la media
+  de cada grupo: 1,14 ± 0,02 con P_e = 0; 1,08 ± 0,02 con 0,05; 0,69 ± 0,01 con 0,3 (140 corridas
+  por valor).
+- A y B dan la misma curva Q(P_e).
+- ⟨T_v⟩ no muestra dependencia con P_e dentro del error (39 a 69 s, desvíos de 5 a 22 s).
+- Desvío relativo de Q entre semillas: mediana 23 %, menor que 30 % en el 92 % de los puntos.
+
+**Revisar.** N = 1000 y la salida al azar no están en el pizarrón: van en la lista de cosas a
+confirmar de `CONSIGNA.md` (puntos 9 y 13). El caudal todavía sube un 7 % (mediana) entre la
+primera y la segunda mitad de la ventana: el estacionario no es estricto. No se probó con una
+fuente difícil de encontrar, que es donde explorar podría servir.
