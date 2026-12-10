@@ -30,7 +30,7 @@ public final class Simulacion {
     private final SplittableRandom azar;
     private final int n;
     private final double[] x, y, th;
-    private final boolean[] exploradora;
+    private final boolean[] exploradora, quieta;
     private final int[] modo, carga;
     private final double[] inicioTramo;
     private final double[][] fuentes;   // {x, y} de F1 y F2 (F2 ausente en el control)
@@ -45,6 +45,7 @@ public final class Simulacion {
         this.n = p.n;
         x = new double[n]; y = new double[n]; th = new double[n];
         exploradora = new boolean[n];
+        quieta = new boolean[n];
         modo = new int[n]; carga = new int[n];
         inicioTramo = new double[n];
         double d = p.distancia;
@@ -116,8 +117,10 @@ public final class Simulacion {
                     nuevo[i] = direccion(i, t, k);
                 }
                 for (int i = 0; i < n; i++) {
-                    x[i] += p.v * Math.cos(th[i]) * p.dt;
-                    y[i] += p.v * Math.sin(th[i]) * p.dt;
+                    if (!quieta[i]) {
+                        x[i] += p.v * Math.cos(th[i]) * p.dt;
+                        y[i] += p.v * Math.sin(th[i]) * p.dt;
+                    }
                     th[i] = nuevo[i];
                     rebotar(i);
                 }
@@ -180,6 +183,10 @@ public final class Simulacion {
                 th[i] = salidaSinComida(th[i]);
             }
             salir(i, t, ev);
+            if (p.eleccionProporcional && !exploradora[i]) {
+                double a = fuente.elegir(0, 0, 2 * p.radioVision, t, azar.nextDouble(), x[i], y[i]);
+                if (!Double.isNaN(a)) th[i] = a;
+            }
             return;
         }
         if (modo[i] != REGRESO && t - inicioTramo[i] >= p.autonomia) {
@@ -202,6 +209,7 @@ public final class Simulacion {
     }
 
     private double direccion(int i, double t, double[] k) {
+        quieta[i] = false;
         if (modo[i] == REGRESO) return Math.atan2(-y[i], -x[i]);
         if (modo[i] == IDA && exploradora[i]) return ruido(th[i]);
         Feromonas f = modo[i] == IDA ? fuente : retorno;
@@ -209,6 +217,17 @@ public final class Simulacion {
         if (f.sumar(x[i], y[i], hx, hy, p.radioVision, cosSemi, tablaExp, pasoTabla, t, k)
                 && (k[0] != 0 || k[1] != 0)) {
             return Math.atan2(k[1], k[0]);
+        }
+        if (modo[i] == IDA && !p.sinMarcas.equals("azar")) {
+            if (x[i] * x[i] + y[i] * y[i] <= p.radioVision * p.radioVision) {
+                // En el hormiguero: no sale hasta ver un rastro; gira al azar para mirar otra dirección.
+                quieta[i] = true;
+                return -Math.PI + 2 * Math.PI * azar.nextDouble();
+            }
+            if (p.sinMarcas.equals("espera_vuelve")) {
+                modo[i] = REGRESO;
+                return Math.atan2(-y[i], -x[i]);
+            }
         }
         return ruido(th[i]);
     }

@@ -29,6 +29,11 @@ public final class Parametros {
     public boolean llegadaCirculo = true;  // true: llega si el punto está a menos del radio de visión, en cualquier dirección
     public boolean salidaAzar = true;      // true: la que vuelve sin comida sale en una dirección al azar
     public boolean t0Deposito = true;      // true: t0 = instante del depósito (consigna); false: inicio del tramo de la hormiga
+    public boolean eleccionProporcional = false; // true: la explotadora que sale del hormiguero elige una marca φ
+                                           // cercana con probabilidad proporcional a su intensidad
+    public String sinMarcas = "azar";      // explotadora de ida sin marcas en el cono: azar (camina como exploradora),
+                                           // espera (en el hormiguero gira sin moverse hasta ver marcas; afuera, azar),
+                                           // espera_vuelve (como espera, pero afuera vuelve en línea recta al hormiguero)
 
     // De la simulación
     public double dt = 0.1;            // paso temporal (s)
@@ -69,6 +74,8 @@ public final class Parametros {
         w.printf(l, "llegada %s%n", llegadaCirculo ? "circulo" : "cono");
         w.printf(l, "salida_sin_comida %s%n", salidaAzar ? "azar" : "media_vuelta");
         w.printf(l, "t0_marca %s%n", t0Deposito ? "deposito" : "inicio_tramo");
+        w.printf(l, "sin_marcas %s%n", sinMarcas);
+        w.printf(l, "eleccion %s%n", eleccionProporcional ? "proporcional" : "media_vuelta");
         w.printf(l, "dt %s%n", fmt(dt));
         w.printf(l, "dt2 %s%n", fmt(dt2));
         w.printf(l, "dt_feromonas %s%n", fmt(dtFeromonas));

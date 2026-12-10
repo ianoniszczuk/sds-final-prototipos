@@ -83,6 +83,39 @@ public final class Feromonas {
         return alguna;
     }
 
+    /**
+     * Elige una marca viva a menos de radio de (cx, cy) con probabilidad proporcional a su peso
+     * (proporcional a su intensidad actual) y devuelve el ángulo de (ox, oy) hacia ella, o NaN si
+     * no hay ninguna. u es un número al azar en [0, 1).
+     */
+    public double elegir(double cx, double cy, double radio, double t, double u, double ox, double oy) {
+        int i0 = indice(cx - radio), i1 = indice(cx + radio);
+        int j0 = indice(cy - radio), j1 = indice(cy + radio);
+        double r2 = radio * radio;
+        double total = 0;
+        for (int pasada = 0; pasada < 2; pasada++) {
+            double meta = u * total, acumulado = 0;
+            for (int j = j0; j <= j1; j++) {
+                for (int i = i0; i <= i1; i++) {
+                    Celda c = celdas[j * m + i];
+                    for (int a = 0; a < c.n; a++) {
+                        if (c.tMuerte[a] <= t) continue;
+                        double dx = c.x[a] - cx, dy = c.y[a] - cy;
+                        if (dx * dx + dy * dy > r2) continue;
+                        if (pasada == 0) {
+                            total += c.w[a];
+                        } else {
+                            acumulado += c.w[a];
+                            if (acumulado >= meta) return Math.atan2(c.y[a] - oy, c.x[a] - ox);
+                        }
+                    }
+                }
+            }
+            if (total == 0) return Double.NaN;
+        }
+        return Double.NaN;
+    }
+
     /** Escribe las marcas vivas: tipo x y q t0. */
     public void escribir(PrintWriter w, double t, String tipo) {
         for (Celda c : celdas) {

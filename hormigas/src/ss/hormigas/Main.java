@@ -52,6 +52,16 @@ public final class Main {
                 case "--llegada" -> p.llegadaCirculo = v.equals("circulo");
                 case "--salida-sin-comida" -> p.salidaAzar = v.equals("azar");
                 case "--t0-marca" -> p.t0Deposito = v.equals("deposito");
+                case "--eleccion" -> {
+                    if (!v.equals("media_vuelta") && !v.equals("proporcional"))
+                        throw new IllegalArgumentException("--eleccion: media_vuelta o proporcional");
+                    p.eleccionProporcional = v.equals("proporcional");
+                }
+                case "--sin-marcas" -> {
+                    if (!v.equals("azar") && !v.equals("espera") && !v.equals("espera_vuelve"))
+                        throw new IllegalArgumentException("--sin-marcas: azar, espera o espera_vuelve");
+                    p.sinMarcas = v;
+                }
                 case "--dt" -> p.dt = Double.parseDouble(v);
                 case "--dt2" -> p.dt2 = Double.parseDouble(v);
                 case "--dt-feromonas" -> p.dtFeromonas = Double.parseDouble(v);
@@ -75,6 +85,7 @@ public final class Main {
                   --n --v --lado --distancia --radio-vision --apertura --corte
                   --i0 --lambda --lambda-tilde --alfa --tau --autonomia
                   --llegada circulo|cono  --salida-sin-comida azar|media_vuelta  --t0-marca tramo|deposito
+                  --sin-marcas azar|espera|espera_vuelve  --eleccion media_vuelta|proporcional
                   --dt --dt2 --dt-feromonas --t-sim --semilla --celda
                   --salida DIR          carpeta de salida (estatico, estados, eventos, resumen)""";
     }
