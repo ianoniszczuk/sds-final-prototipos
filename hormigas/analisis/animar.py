@@ -1,7 +1,7 @@
 """Animación de una corrida: hormigas, fuentes, hormiguero y los dos tipos de feromona.
 
 Uso:
-  python analisis/animar.py CARPETA_CORRIDA SALIDA.mp4 [--fps 20] [--desde 0] [--hasta T] [--foto t1,t2,...]
+  python analisis/animar.py CARPETA_CORRIDA SALIDA.mp4 [--fps 20] [--desde 0] [--hasta T] [--cada N] [--foto t1,t2,...]
 
 La corrida tiene que tener estados cada 1 s (--dt2 1) y feromonas (--dt-feromonas). La
 intensidad de cada marca en el instante del cuadro se recalcula con su t0:
@@ -79,9 +79,10 @@ def main():
     ap.add_argument("--desde", type=float, default=0)
     ap.add_argument("--hasta", type=float, default=np.inf)
     ap.add_argument("--foto", default="", help="instantes para fotogramas PNG en vez de video")
+    ap.add_argument("--cada", type=int, default=1, help="usar uno de cada N estados (video más rápido)")
     a = ap.parse_args()
     p = leer_estatico(a.corrida)
-    estados = [(t, e) for t, e in leer_estados(a.corrida) if a.desde <= t <= a.hasta]
+    estados = [(t, e) for t, e in leer_estados(a.corrida) if a.desde <= t <= a.hasta][::a.cada]
     fer = leer_feromonas(a.corrida)
     t_fer, marcas = next(fer, (None, None))
     sig = next(fer, (None, None))

@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comun import OUT, PES, Q2S, RAIZ, T_SIM, T_TRANSITORIO, leer_eventos, nombre, viajes
 
-from figuras import FIG, agrupar, optimos, tabla
+from figuras import FIG, UMBRAL, agrupar, conteo_estados, estado, optimos, tabla
 
 PPT = os.path.join(RAIZ, "presentacion")
 
@@ -110,6 +110,26 @@ def main():
     lineas.append(rf"\newcommand{{\exitoExpMax}}{{{round(100 * max(exp))}}}")
     lineas.append(rf"\newcommand{{\exitoEplMin}}{{{round(100 * min(epl))}}}")
     lineas.append(rf"\newcommand{{\exitoEplMax}}{{{round(100 * max(epl))}}}")
+    # estados estacionarios: cantidad de realizaciones solo F1 / las dos / solo F2
+    lineas.append(rf"\newcommand{{\umbral}}{{{round(100 * UMBRAL)}}}")
+    lineas.append(rf"\newcommand{{\umbralAlto}}{{{round(100 * (1 - UMBRAL))}}}")
+    nom_q = {1: "Uno", 64: "Sesenta"}
+    nom_pe = {0.0: "Cero", PES[0]: "Min", PES[-1]: "Max"}
+    for disp in ("A", "B"):
+        for q2 in (1, 64):
+            for pe in (0.0, PES[0], PES[-1]):
+                c = conteo_estados(t, disp, q2, pe)
+                lineas.append(rf"\newcommand{{\e{disp}q{nom_q[q2]}Pe{nom_pe[pe]}}}{{{c[0]}/{c[1]}/{c[2]}}}")
+    # fracción media de entregas de F2 con q2 = 64 en el P_e más chico y el más grande (A y B)
+    for disp in ("A", "B"):
+        for pe, nom_ in ((PES[0], "Min"), (PES[-1], "Max")):
+            m = agrupar(t, disp, 64, "frac_f2", [pe])[0][0]
+            lineas.append(rf"\newcommand{{\f{disp}qSesentaPe{nom_}}}{{{round(100 * m)}}}")
+    # sensibilidad al umbral: realizaciones "las dos" con q2 = 1 y P_e = 0,3 en A, umbral 5 y 20 %
+    sel = (t["disposicion"] == "A") & np.isclose(t["q2"], 1) & np.isclose(t["pe"], PES[-1])
+    f = t["frac_f2"][sel]
+    for u, nom_ in ((0.05, "Cinco"), (0.20, "Veinte")):
+        lineas.append(rf"\newcommand{{\dosUmbral{nom_}}}{{{int(np.sum((f >= u) & (f <= 1 - u)))}}}")
     with open(os.path.join(PPT, "numeros.tex"), "w") as f:
         f.write("\n".join(lineas) + "\n")
     print("\n".join(lineas))

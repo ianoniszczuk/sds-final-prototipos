@@ -1,6 +1,6 @@
 """Figuras de resultados a partir de out/analisis/barrido.csv y de corridas individuales.
 
-Uso: python analisis/figuras.py [estacionario|serie|caudal|viaje|optimo|todas]
+Uso: python analisis/figuras.py [estacionario|serie|estados|caudal|viaje|optimo|todas]
 
 Formato (correcciones de la cátedra): ejes "Nombre símbolo (unidad)", letra grande, sin título
 dentro de la figura, marcadores con barras de error (desvío estándar entre realizaciones),
@@ -42,6 +42,19 @@ def guardar(fig, nombre_archivo):
 # CASO usa casi solo F2 (Q = 101); ATRAPADA queda en F1 (Q = 6, 1 % de entregas de F2).
 CASO = ("A", 16, 0.01, 8)
 ATRAPADA = ("A", 16, 0.02, 1)
+
+
+# Estado estacionario de una realización según la fracción f2 de entregas de F2 desde 1200 s:
+# solo F1 si f2 < UMBRAL, solo F2 si f2 > 1 − UMBRAL, las dos en el medio.
+UMBRAL = 0.10
+ESTADOS = [("solo $F_1$", "#257de0", None), ("las dos", "#00b894", "//"), ("solo $F_2$", "#f47230", None)]
+# Casos de las animaciones de los tres estados (analisis/videos_regimen.py).
+REGIMENES = [("solo $F_1$", ("A", 1, 0.0, 7)), ("las dos", ("A", 1, 0.3, 1)), ("solo $F_2$", ("A", 16, 0.05, 3))]
+PES0 = [0.0] + PES
+
+
+def estado(f2):
+    return np.where(f2 < UMBRAL, 0, np.where(f2 > 1 - UMBRAL, 2, 1))
 
 
 def tabla():
@@ -166,6 +179,85 @@ def entregas_por_ventana(disp, q2, pe, semilla, archivo, ventana=120):
     ax.set_ylabel("Entregas por segundo (s$^{-1}$)")
     ax.set_xlim(0, T_SIM)
     ax.legend(frameon=False)
+    guardar(fig, archivo)
+
+
+# ---------------------------------------------------------------------------------------------
+# Estados estacionarios: solo F1, las dos, solo F2
+# ---------------------------------------------------------------------------------------------
+
+def conteo_estados(t, disp, q2, pe):
+    sel = (t["disposicion"] == disp) & np.isclose(t["q2"], q2) & np.isclose(t["pe"], pe) & np.isfinite(t["frac_f2"])
+    e = estado(t["frac_f2"][sel])
+    return np.array([(e == k).sum() for k in range(3)])
+
+
+def etiquetas_pe(ax):
+    ax.set_xticks(range(len(PES0)))
+    ax.set_xticklabels([f"{p:g}".replace(".", ",") for p in PES0], rotation=60)
+
+
+def mapa_estados(t, disp, archivo):
+    """Fracción de realizaciones en cada estado, contra Pe, un panel por q2."""
+    fig, axs = plt.subplots(1, len(Q2S), figsize=(20, 6.5), sharey=True)
+    x = np.arange(len(PES0))
+    for ax, q2 in zip(axs, Q2S):
+        c = np.array([conteo_estados(t, disp, q2, pe) for pe in PES0], float)
+        frac = c / np.maximum(c.sum(1, keepdims=True), 1)
+        base = np.zeros(len(PES0))
+        for k, (et, col, hatch) in enumerate(ESTADOS):
+            ax.bar(x, frac[:, k], 0.82, bottom=base, color=col, hatch=hatch, edgecolor="white", lw=1.5,
+                   label=et)
+            base += frac[:, k]
+        ax.set_title(f"$q_2$ = {q2}", fontsize=22)
+        etiquetas_pe(ax)
+        ax.set_ylim(0, 1)
+        ax.set_xlabel(ETQ_PE)
+    axs[0].set_ylabel("Fracción de realizaciones")
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.07))
+    fig.tight_layout()
+    guardar(fig, archivo)
+
+
+def fraccion_semillas(t, disp, archivo):
+    """f2 de cada realización contra Pe (un punto por semilla), con las bandas de cada estado."""
+    fig, axs = plt.subplots(1, len(Q2S), figsize=(20, 6.5), sharey=True)
+    rng = np.random.default_rng(0)
+    for ax, q2 in zip(axs, Q2S):
+        ax.axhspan(-0.05, UMBRAL, color=ESTADOS[0][1], alpha=0.15, lw=0)
+        ax.axhspan(1 - UMBRAL, 1.05, color=ESTADOS[2][1], alpha=0.15, lw=0)
+        for i, pe in enumerate(PES0):
+            sel = (t["disposicion"] == disp) & np.isclose(t["q2"], q2) & np.isclose(t["pe"], pe)
+            f = t["frac_f2"][sel]
+            ax.scatter(i + rng.uniform(-0.22, 0.22, len(f)), f, s=55, color="k", alpha=0.75, lw=0)
+        ax.set_title(f"$q_2$ = {q2}", fontsize=22)
+        etiquetas_pe(ax)
+        ax.set_ylim(-0.05, 1.05)
+        ax.set_xlabel(ETQ_PE)
+    axs[0].set_ylabel("Entregas de $F_2$ (fracción)")
+    fig.tight_layout()
+    guardar(fig, archivo)
+
+
+def fraccion_tiempo(archivo, ventana=100):
+    """Fracción de entregas de F2 en ventanas de tiempo, para las tres animaciones."""
+    fig, ax = plt.subplots(figsize=(11, 6.5))
+    bordes = np.arange(0, T_SIM + ventana, ventana)
+    for (et, (disp, q2, pe, sem)), (_, col, _) in zip(REGIMENES, ESTADOS):
+        ev = leer_eventos(os.path.join(OUT, "barrido", nombre(disp, q2, pe, sem)))
+        ent = ev[ev["tipo"] == "E"]
+        n1, _ = np.histogram(ent["t"][ent["dato"] == 1], bordes)
+        n2, _ = np.histogram(ent["t"][ent["dato"] == 2], bordes)
+        f = np.where(n1 + n2 > 0, n2 / np.maximum(n1 + n2, 1), np.nan)
+        ax.step(bordes[:-1], f, where="post", color=col, lw=2.6,
+                label=f"{et}: $q_2$ = {q2}, $P_e$ = {pe:g}".replace(".", ","))
+    ax.axvspan(0, T_TRANSITORIO, color="0.92", zorder=0)
+    ax.set_xlabel("Tiempo $t$ (s)")
+    ax.set_ylabel("Entregas de $F_2$ (fracción)")
+    ax.set_xlim(0, T_SIM)
+    ax.set_ylim(-0.03, 1.03)
+    ax.legend(frameon=False, fontsize=16, loc="center right", bbox_to_anchor=(1.0, 0.27))
     guardar(fig, archivo)
 
 
@@ -297,6 +389,11 @@ def main(que):
         entregas_por_ventana(disp, q2, pe, sem, f"entregas_{disp}")
         entregas_por_ventana(*ATRAPADA, f"entregas_{disp}_atrapada")
         comida("U", 1, pe, 1, "comida_U")
+    if que in ("estados", "todas"):
+        for d in disps:
+            mapa_estados(t, d, f"estados_pe_{d}")
+            fraccion_semillas(t, d, f"fraccion_semillas_{d}")
+        fraccion_tiempo("fraccion_tiempo_regimenes")
     if que in ("caudal", "todas"):
         for d in disps:
             contra_pe(t, d, "Q", ETQ_Q, f"caudal_pe_{d}", log_y=True)

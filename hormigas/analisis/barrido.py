@@ -20,6 +20,14 @@ from _comun import (DISPOSICIONES, OUT, PES_BARRIDO, Q2S, T_SIM, T_TRANSITORIO, 
                     correr_muchas, entregas_por_fuente, leer_estatico, leer_eventos, nombre, viajes)
 
 CARPETA = "barrido"
+TABLA = "barrido.csv"
+EXTRA = {}
+# Modelos: "consigna" es el del primer barrido; "v2" agrega autonomía 40 s y elección
+# proporcional del rastro al salir del hormiguero (ver BITACORA, 2026-12-09, reparto entre fuentes).
+MODELOS = {
+    "consigna": ("barrido", "barrido.csv", {}),
+    "v2": ("barrido_v2", "barrido_v2.csv", {"autonomia": 40, "eleccion": "proporcional"}),
+}
 
 
 def tareas(semillas, piloto=False):
@@ -29,11 +37,11 @@ def tareas(semillas, piloto=False):
     for s in range(1, semillas + 1):
         for pe in PES_BARRIDO:
             t.append((f"{CARPETA}/{nombre('U', 1, pe, s)}",
-                      dict(disposicion="U", q2=1, pe=pe, semilla=s, t_sim=T_SIM, dt2=60)))
+                      dict(disposicion="U", q2=1, pe=pe, semilla=s, t_sim=T_SIM, dt2=60, **EXTRA)))
             for d in disps:
                 for q2 in q2s:
                     t.append((f"{CARPETA}/{nombre(d, q2, pe, s)}",
-                              dict(disposicion=d, q2=q2, pe=pe, semilla=s, t_sim=T_SIM, dt2=60)))
+                              dict(disposicion=d, q2=q2, pe=pe, semilla=s, t_sim=T_SIM, dt2=60, **EXTRA)))
     return t
 
 
@@ -62,7 +70,7 @@ def tabla():
     with ProcessPoolExecutor() as ex:
         filas = list(ex.map(fila, carpetas, chunksize=4))
     os.makedirs(os.path.join(OUT, "analisis"), exist_ok=True)
-    destino = os.path.join(OUT, "analisis", "barrido.csv")
+    destino = os.path.join(OUT, "analisis", TABLA)
     with open(destino, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0].keys()))
         w.writeheader()
@@ -80,7 +88,9 @@ if __name__ == "__main__":
     ap.add_argument("accion", choices=["correr", "tabla"])
     ap.add_argument("--semillas", type=int, default=20)
     ap.add_argument("--piloto", action="store_true")
+    ap.add_argument("--modelo", choices=list(MODELOS), default="consigna")
     a = ap.parse_args()
+    CARPETA, TABLA, EXTRA = MODELOS[a.modelo]
     if a.accion == "correr":
         ts = tareas(a.semillas, a.piloto)
         print(f"{len(ts)} corridas")
