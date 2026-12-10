@@ -27,6 +27,8 @@ analisis/          Python (.venv con numpy, matplotlib, imageio-ffmpeg)
   variantes.py     comparación de reglas de llegada y de t₀
   animar.py        animaciones y fotogramas de una corrida
   videos.py        corre y anima los casos de la presentación
+  videos_regimen.py animaciones de los tres estados (solo F1, las dos, solo F2), mismas realizaciones que el barrido
+  reparto.py       prueba rápida de variantes del modelo para el reparto entre fuentes (descartadas)
   figuras_ppt.py   copia figuras a presentacion/ y escribe presentacion/numeros.tex
 presentacion/      diapositivas (beamer); presentacion_entrega.tex y presentacion_oral.tex
 docs/guia_oral/    guía de estudio para la presentación y la oral (guia_oral.tex)
@@ -42,6 +44,7 @@ python3 -m venv .venv && .venv/bin/pip install numpy matplotlib imageio-ffmpeg
 .venv/bin/python analisis/figuras.py todas
 .venv/bin/python analisis/dt.py
 .venv/bin/python analisis/videos.py                         # animaciones (unos 5 min)
+.venv/bin/python analisis/videos_regimen.py                 # animaciones de los tres estados (unos 3 min)
 .venv/bin/python analisis/figuras_ppt.py
 cd presentacion && tectonic presentacion_entrega.tex && tectonic presentacion_oral.tex
 cd ../docs/guia_oral && tectonic guia_oral.tex

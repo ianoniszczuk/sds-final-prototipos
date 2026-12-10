@@ -631,3 +631,191 @@ primeros minutos (con los mismos parámetros, la semilla 8 da Q = 101 y la 1 da 
 Animaciones: las corridas de 1200 s no repiten la del barrido con la misma semilla, porque el peso
 de las marcas usa T_sim/2 como referencia y el redondeo cambia. Las semillas de las animaciones se
 eligieron entre 24 corridas de 1200 s (`out/buscar`); la semilla 14 queda en F₁.
+
+## 2026-12-09 (sigue) — Reparto entre fuentes: hipótesis antes de probar variantes
+
+Problema: con P_e ≤ 0,02 cada corrida manda casi todo a una sola fuente (fracción de entregas de
+F₂ por semilla cerca de 0 o de 100 %), y cuál gana depende de la semilla. El promedio entre
+semillas parece un reparto, pero ninguna corrida reparte. Queremos que el caudal a cada fuente
+dependa de q₂ y de P_e dentro de una misma corrida.
+
+Prueba rápida: A, q₂ ∈ {1, 4, 16}, P_e ∈ {0,01; 0,05; 0,2}, 4 semillas, 2400 s, transitorio
+1200 s (`analisis/reparto.py`). Medida: fracción de entregas de F₂ por corrida y cuántas corridas
+quedan "todo a una" (menos del 5 % o más del 95 %). Variantes, todas opciones del motor que por
+defecto dejan el modelo como estaba:
+
+1. **base**: el modelo del barrido.
+2. **autonomía 40 s** (en vez de 138 s): un tramo de ida o vuelta dura unos 18 s, así que 40 s
+   alcanza y corta las caminatas largas. Espero menos corridas que descubren las dos fuentes por
+   azar, pero no que desaparezca el "todo a una".
+3. **espera**: la explotadora que sale y no ve marcas de fuente en el cono se queda en el
+   hormiguero girando hasta ver alguna, en vez de caminar al azar. Solo descubren fuentes las
+   exploradoras, así que P_e pasa a controlar la exploración. Espero más reparto con P_e alto y
+   que con P_e bajo la colonia se quede con la primera fuente que encuentra (más "todo a una").
+4. **espera + vuelve**: además, la explotadora que pierde el rastro lejos del hormiguero vuelve
+   en línea recta en vez de caminar al azar. Espero lo mismo que en 3, con menos entregas de la
+   fuente que no tiene rastro.
+5. **λ = 0,02** (en vez de 0,05): las marcas duran 2,5 veces más y el rastro de la fuente con
+   menos hormigas tarda más en cortarse. Espero que esta sea la que más reparto da con P_e bajo.
+
+**Resultado de la primera ronda** (180 corridas, 245 s; `out/analisis/reparto.csv`, 4 semillas, así
+que cada fila es poco más que un indicio). Corridas "todo a una" sobre 36: base 12, autonomía 40 s 5,
+espera 9, espera + vuelve 5, λ = 0,02 15.
+
+- La base repite el barrido semilla por semilla (A, q₂ = 4, P_e = 0,01: 0, 100, 99 y 13 %).
+- **Autonomía 40 s: se cumplió y más de lo esperado.** Menos corridas "todo a una" y además más
+  caudal: Q sube en todas las combinaciones (A, q₂ = 16, P_e = 0,05: 64 contra 54).
+- **Espera y espera + vuelve: descartadas.** Con P_e = 0,01 casi no hay entregas (969 y 12 por
+  corrida en el estacionario, contra 4800 de la base). Las pocas exploradoras dejan rastros muy
+  sinuosos que las explotadoras pierden. Que tengan pocas corridas "todo a una" no significa nada,
+  porque las fracciones salen de muy pocas entregas.
+- **λ = 0,02: no se cumplió, al revés.** Más corridas "todo a una" (15): las marcas duran más y el
+  rastro que va ganando se refuerza más.
+
+Segunda ronda: autonomía 25, 40 y 60 s contra la base, 8 semillas. Hipótesis: el "todo a una" baja
+a medida que baja la autonomía, y con 25 s el caudal empieza a caer porque las exploradoras no
+llegan a la fuente (un tramo directo dura 150/8,5 ≈ 18 s).
+
+**Resultado de la segunda ronda** (288 corridas, 472 s; `out/analisis/reparto.csv`, A, 8 semillas,
+2400 s, estacionario desde 1200 s). Corridas "todo a una" sobre 72: base 26, autonomía 60 s 19,
+40 s 9, 25 s 13.
+
+- **El "todo a una" baja con la autonomía hasta 40 s; con 25 s vuelve a subir.** Se cumplió en
+  parte: con 25 s el caudal no cae (Q sube en casi todas las combinaciones), pero las corridas
+  extremas aumentan en q₂ = 16 con P_e = 0,01 (4 de 8).
+- **Con 40 s el reparto depende de P_e de forma gradual**, en promedio entre semillas: q₂ = 16 da
+  69, 64 y 51 % de entregas de F₂ con P_e = 0,01; 0,05 y 0,2, y q₂ = 4 da 72, 58 y 54 %. La base
+  da 94, 93 y 85 % con q₂ = 16, pero 7 de las 8 corridas con P_e = 0,01 son extremas.
+- **Costo: con 40 s la calidad pesa menos.** Con P_e = 0,2 la fracción de F₂ es 51 % para q₂ = 16
+  y 51 % para q₂ = 1: la colonia ya no distingue las fuentes. Con q₂ = 1 y P_e = 0,01 da 27 ± 10 %
+  (8 semillas), cuando por simetría debería dar 50: es ruido de pocas semillas o un sesgo que no
+  comprobé.
+- Q es mayor con 40 s que en la base para todo q₂ y P_e (q₂ = 4, P_e = 0,2: 9,9 contra 3,2).
+
+No comprobado: la disposición B, más semillas, y si la falta de efecto de la calidad con P_e alto
+viene de que las hormigas vuelven siempre a la misma fuente (media vuelta al entregar).
+
+## 2026-12-09 (sigue) — Elección proporcional del rastro: hipótesis
+
+Regla nueva, opción `--eleccion proporcional` (por defecto `media_vuelta`, como hasta ahora): la
+explotadora que sale del hormiguero, después de entregar o de volver sin comida, mira las marcas
+de fuente (φ) a menos de 2·r_v del centro del hormiguero y elige una con probabilidad proporcional
+a su intensidad actual (q·e^(−λ·edad)). Sale en la dirección de esa marca y desde ahí sigue K como
+siempre. Si no hay marcas, sale como antes. Las exploradoras no cambian.
+
+Con la media vuelta, cada hormiga vuelve a la fuente de la que vino y la calidad solo influye en
+cuánto dura el rastro. Con la elección proporcional, el rastro de F₂ pesa q₂ veces más por marca,
+así que la calidad entra en cada salida.
+
+Hipótesis (A, 8 semillas; B con 4 como chequeo): con autonomía 40 s y elección proporcional, la
+fracción de entregas de F₂ crece con q₂ también con P_e = 0,2 (con 40 s sola era 51 % para q₂ = 16)
+y baja hacia 50 % al subir P_e. Con autonomía 138 s y elección proporcional espero más "todo a
+una" que con 40 s, porque las perdidas siguen encontrando cualquier rastro.
+
+**Resultado de la elección proporcional** (A: 144 corridas, 365 s, 8 semillas; B: 108 corridas,
+313 s, 4 semillas; `out/analisis/reparto.csv`). Para las corridas extremas se cuenta hacia qué
+fuente van: "F₁ sola" (menos del 5 % de F₂), "F₂ sola" (más del 95 %) y "reparte".
+
+- **La calidad vuelve a pesar: se cumplió.** Con autonomía 40 s y elección proporcional, A, q₂ = 16
+  da 82, 95 y 82 % de entregas de F₂ con P_e = 0,01; 0,05 y 0,2 (con 40 s sola: 69, 64 y 51 %).
+- **Pero vuelve el "todo a una": 44 de 72 en A**, contra 9 con 40 s sola. Casi todas van a la
+  fuente buena: con q₂ = 16, 16 corridas "F₂ sola", 1 "F₁ sola" y 7 que reparten; con q₂ = 4, 13,
+  2 y 9. Con q₂ = 1 la colonia elige una al azar (9 "F₁ sola", 3 "F₂ sola"). Es el resultado
+  clásico de elegir proporcional a la intensidad con refuerzo: el rastro mejor se queda con todo.
+- **La fracción de F₂ ya no baja al subir P_e** (q₂ = 4: 82, 87 y 79 %): no se cumplió esa parte.
+- **Primer indicio de un óptimo interior de Q.** A, q₂ = 16: Q = 60,0 ± 10,1; 82,6 ± 7,5 y
+  52,8 ± 7,8 (error estándar, 8 semillas) con P_e = 0,01; 0,05 y 0,2. La diferencia entre 0,05 y
+  0,01 es de 1,8 errores estándar: indicio, no resultado. En B (4 semillas) Q baja con P_e
+  (80,3; 72,8; 60,9).
+- Con 138 s y elección proporcional, el "todo a una" también es 44 de 72 y Q es menor que con 40 s.
+
+Conclusión provisoria: autonomía 40 s sola da reparto dentro de cada corrida pero la calidad casi
+no influye; sumando la elección proporcional la calidad decide y la colonia se concentra en la
+fuente buena. Ninguna de las dos da a la vez reparto y efecto de la calidad.
+
+## 2026-12-09 (sigue) — Barrido completo con el modelo v2: hipótesis
+
+Modelo v2 = autonomía 40 s + elección proporcional del rastro al salir. Mismo barrido que el
+primero (A y B con q₂ ∈ {1, 4, 16, 64}, una fuente, P_e ∈ {0; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2;
+0,3}, 10 semillas, 2400 s, estacionario desde 1200 s): `analisis/barrido.py correr --semillas 10
+--modelo v2`, salida en `out/barrido_v2/` y `out/analisis/barrido_v2.csv`. El primer barrido queda
+como está.
+
+Hipótesis, escritas antes de correr:
+
+1. Con P_e = 0 el caudal es casi nulo en las tres disposiciones: con 40 s las explotadoras
+   perdidas vuelven antes de encontrar una fuente, así que hace falta explorar.
+2. Para q₂ ≥ 16 en A, Q(P_e) tiene un máximo interior cerca de P_e = 0,05 (indicio de la prueba:
+   82,6 ± 7,5 contra 60,0 ± 10,1 con 0,01 y 52,8 ± 7,8 con 0,2).
+3. En B el máximo está en un P_e menor o igual que en A (en la prueba, con 4 semillas, Q bajaba con
+   P_e).
+4. Para q₂ ≥ 4 la mayoría de las corridas manda más del 80 % de las entregas a F₂, para todo P_e.
+5. Con q₂ = 1 la fracción de F₂ por corrida es bimodal (la colonia elige una fuente al azar).
+
+**Resultado del barrido v2** (720 corridas, unos 48 min de cómputo; `out/analisis/barrido_v2.csv`,
+10 semillas, 2400 s, estacionario desde 1200 s; error estándar entre semillas).
+
+1. **No se cumplió.** Con P_e = 0 la colonia igual consigue comida: una fuente 6,3 ± 0,3; A con
+   q₂ = 64, 274,5 ± 46,8. Al principio todas caminan al azar y en 40 s algunas llegan a una fuente.
+2. **Se cumplió en parte.** En A hay máximo interior para q₂ ≥ 16, pero es una meseta entre
+   P_e = 0,005 y 0,05, no un pico en 0,05. q₂ = 16: máximo 84,6 ± 9,9 (P_e = 0,005), P_e = 0 da
+   53,7 ± 12,3 (2,0 errores estándar abajo) y P_e = 0,3 da 54,6 ± 3,3 (2,9). q₂ = 64: máximo
+   389,6 ± 30,6 (P_e = 0,01), P_e = 0 da 274,5 ± 46,8 (2,1) y P_e = 0,3 da 210,2 ± 18,6 (5,0).
+   Con q₂ = 4 la curva es plana hasta 0,05 (16,7 a 20,3, dentro del error) y después baja.
+3. **Se cumplió.** En B el máximo está en P_e = 0 para q₂ = 16 (86,7 ± 12,6) y q₂ = 64
+   (385,8 ± 36,0); Q baja con P_e.
+4. **Se cumplió.** Para q₂ ≥ 4 la fracción media de entregas de F₂ está entre 63 y 98 %.
+5. **En parte.** Con q₂ = 1, entre 2 y 6 de las 10 corridas de cada P_e mandan más del 95 % a una
+   sola fuente; el resto reparte.
+
+Contra el barrido del modelo de la consigna: Q es mayor (A, q₂ = 64: 389,6 contra 291,6 en el
+máximo), explorar cuesta menos (con P_e = 0,3, Q es el 54–65 % del máximo en A con q₂ ≥ 16,
+antes el 19–25 %) y el ruido entre semillas baja (desvío sobre media: mediana 33 %, antes 43 %).
+En el modelo anterior, A con q₂ = 64 no distinguía P_e = 0 del máximo (0,6 errores estándar); en el
+v2 sí (2,1). Con 10 semillas, 2 errores estándar es un indicio razonable, no una prueba.
+
+No comprobado: por qué B no se beneficia de explorar.
+
+## 2026-12-09 (sigue) — Tres estados estacionarios en el modelo de la consigna
+
+La pregunta, según el profesor: según P_e y la intensidad de la feromona de fuente (I₀·q·e^(−λ·edad),
+o sea según q₂), la colonia puede estabilizarse en una sola fuente, en la otra o en las dos a la
+vez. Clasificando cada corrida del barrido de la consigna (`out/analisis/barrido.csv`, 10
+semillas) por la fracción de entregas de F₂ en el estacionario (menos del 10 %: solo F₁; más del
+90 %: solo F₂; en el medio: las dos):
+
+- A, q₂ = 1: con P_e = 0, 3 solo F₁, 4 las dos, 3 solo F₂; con P_e = 0,3, las 10 usan las dos.
+  B, q₂ = 1, P_e ≥ 0,1: 9 de 10 usan las dos.
+- A, q₂ = 64: con P_e = 0,005, 9 solo F₂ y 1 las dos; con P_e = 0,3, 7 las dos y 3 solo F₂.
+- Con q₂ ≥ 16 casi nunca queda solo en F₁ (0 a 2 de 10 por P_e).
+
+Es decir: el modelo de la consigna ya tiene los tres estados y el que aparece depende de P_e y de
+q₂. Lo que se veía como "elige siempre una" es la zona de P_e bajo. El modelo v2 (autonomía 40 s +
+elección proporcional) pierde el estado "las dos" (A, q₂ = 1, P_e = 0,3: 3 solo F₁, 3 las dos, 4
+solo F₂), así que no sirve para esta pregunta.
+
+Las fracciones cada 300 s muestran que los estados pueden cambiar tarde: A, q₂ = 1, P_e = 0,005,
+semilla 3, reparte 56–61 % entre 300 y 1800 s y termina en 99 % de F₂ entre 2100 y 2400 s.
+
+Animaciones (`analisis/videos_regimen.py`, misma realización que el barrido, comprobado por la
+cantidad de entregas): solo F₁ = A, q₂ = 1, P_e = 0, semilla 7; las dos = A, q₂ = 1, P_e = 0,3,
+semilla 1; solo F₂ = A, q₂ = 16, P_e = 0,05, semilla 3.
+
+## 2026-12-09 (sigue) — Presentación y guía con los tres estados
+
+Se mantiene el modelo de la consigna. Cambios:
+
+- `analisis/figuras.py estados`: `estados_pe_A/B` (cuántas realizaciones terminan en cada estado
+  contra P_e, un panel por q₂), `fraccion_semillas_A/B` (f₂ de cada realización) y
+  `fraccion_tiempo_regimenes` (f₂ en ventanas de 100 s para las tres animaciones).
+- `analisis/figuras_ppt.py`: macros de los estados en `presentacion/numeros.tex`.
+- Presentación: la pregunta incluye en qué fuente se estabiliza la colonia; observable nuevo (estado
+  de una realización); los tres estados con sus animaciones y los mapas de A y B reemplazan a las dos
+  animaciones de A y a la fracción promedio (que pasa al anexo); conclusiones reescritas. 37 páginas
+  más 9 de anexo.
+- Guía: seis frases, honestidad sobre el umbral, reparto de diapositivas y guion nuevos, sección de
+  los tres estados con preguntas.
+- Chequeo rápido de `LEEME.md` (A, q₂ = 8, P_e = 0,02, 900 s): corre sin errores.
+
+Pendiente del grupo: subir las animaciones a YouTube (`\linkSoloUno`, `\linkLasDos`, `\linkSoloDos`,
+`\linkUna`, `\linkB`, `\linkAcero` en `presentacion/presentacion.tex`).

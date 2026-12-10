@@ -23,36 +23,74 @@ y las 10 realizaciones que pide la consigna como mínimo. Está en \texttt{DECIS
   rinden el doble, porque la colonia termina usando una (o reparte, mitad y mitad en promedio).
 \end{itemize}
 
-\subsection{Comida acumulada y elección de fuente}
-\begin{center}
-\includegraphics[width=0.48\textwidth]{entregas_A}\hfill
-\includegraphics[width=0.48\textwidth]{entregas_A_atrapada}
-\end{center}
+\subsection{Comida acumulada}
 \begin{itemize}
   \item $C(t)$ arranca tarde (las primeras hormigas tardan en encontrar algo), acelera mientras se
   arma el rastro y después es una recta. $Q$ es la pendiente en $[\ttrans, \tsim]$ s.
-  \item Izquierda: A, $q_2 = 16$, $\Pe = 0{,}01$, semilla 8 ($Q = 101$ s$^{-1}$): la colonia se queda con
-  $F_2$. Derecha: A, $q_2 = 16$, $\Pe = 0{,}02$, semilla 1 ($Q = 6$ s$^{-1}$, 1\,\% de entregas de $F_2$):
-  se queda con $F_1$. Los dos valores están en \texttt{barrido.csv}.
-  \item \textbf{La elección se hace en los primeros minutos y no cambia.} Es la retroalimentación
-  positiva: el rastro más usado recibe más marcas, atrae más hormigas y el otro se borra.
 \end{itemize}
 
-\begin{pregunta}{¿Por qué con los mismos parámetros una realización da 101 y otra 6?}
-Porque el sistema es una competencia entre rastros que se decide con pocas hormigas al principio,
-cuando el ruido manda. El rastro que se refuerza primero gana. Con $q_2 = 16$ las marcas de $F_2$
-son 16 veces más fuertes, pero si el rastro de $F_1$ ya tiene muchas hormigas, o el de $F_2$ se
-desvía (animación de la diapositiva 20), gana $F_1$. Por eso las barras de error son tan grandes:
-el desvío de $Q$ entre realizaciones va del \cvMin{} al \cvMax\,\% de la media.
+\subsection{Los tres estados estacionarios}
+\begin{center}\includegraphics[width=0.62\textwidth]{fraccion_tiempo_regimenes}\end{center}
+\begin{itemize}
+  \item \textbf{Qué se mide.} Para cada realización, $f_2$ = fracción de las entregas que vienen de $F_2$
+  desde \ttrans{} s. Estado: solo $F_1$ si $f_2 < \umbral$\,\%, solo $F_2$ si $f_2 > \umbralAlto$\,\%, las dos en
+  el medio. El umbral lo elegimos nosotros.
+  \item \textbf{La figura.} $f_2$ en ventanas de 100 s para una realización de cada estado (A): $q_2 = 1$,
+  $\Pe = 0$, semilla 7 (baja a 0); $q_2 = 1$, $\Pe = 0{,}3$, semilla 1 (se queda cerca de 0,5); $q_2 = 16$,
+  $\Pe = 0{,}05$, semilla 3 (sube a 1). El estado se define en el transitorio y se sostiene.
+  \item \textbf{Las animaciones} (\texttt{analisis/videos\_regimen.py}) son esas mismas realizaciones:
+  se corren con el mismo $T_{sim}$ que el barrido y dan la misma cantidad de entregas.
+  \item \textbf{No siempre es definitivo.} A, $q_2 = 1$, $\Pe = 0{,}005$, semilla 3: reparte 56--61\,\%
+  entre 300 y 1800 s y termina con 99\,\% de $F_2$. Por eso el estado se mide en todo el estacionario y no
+  en un instante.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=\textwidth]{estados_pe_A}\\[0.3em]
+\includegraphics[width=\textwidth]{fraccion_semillas_A}
+\end{center}
+\begin{itemize}
+  \item \textbf{Mapa de estados} (arriba): de las \realizaciones{} realizaciones de cada punto, cuántas
+  terminan en cada estado. Abajo, el $f_2$ de cada realización, que es el dato crudo.
+  \item \textbf{Fuentes iguales ($q_2 = 1$).} Sin exploración la colonia suele quedar en una sola, cualquiera
+  de las dos: \eAqUnoPeCero{} (solo $F_1$/las dos/solo $F_2$) en A y \eBqUnoPeCero{} en B. Con
+  $\Pe = 0{,}3$ usa las dos: \eAqUnoPeMax{} en A y \eBqUnoPeMax{} en B.
+  \item \textbf{Fuente mucho mejor ($q_2 = 64$).} Con poca exploración, solo $F_2$: \eAqSesentaPeMin{} en A
+  con $\Pe = 0{,}005$. Al explorar más, $F_1$ vuelve a recibir algo: la fracción media de $F_2$ baja del
+  \fAqSesentaPeMin{} al \fAqSesentaPeMax\,\% entre $\Pe = 0{,}005$ y $0{,}3$.
+  \item \textbf{Sensibilidad al umbral.} Con $q_2 = 1$ y $\Pe = 0{,}3$ hay \dosUmbralCinco{} realizaciones
+  en ``las dos'' con umbral 5\,\% y \dosUmbralVeinte{} con 20\,\%: el resultado no depende del umbral. Con
+  $q_2 = 64$ y $\Pe$ alto sí: $f_2$ queda entre 0,8 y 0,93, justo alrededor del umbral.
+\end{itemize}
+
+\begin{pregunta}{¿Por qué con poca exploración gana un solo rastro?}
+Por retroalimentación positiva. El rastro más usado recibe más marcas, atrae más explotadoras y se
+refuerza; el otro deja de recibir marcas y se borra en unos minutos ($1/\lambda = 20$ s por marca). Si las
+fuentes son iguales gana el que se arma primero, por azar. Si $q_2$ es grande, las marcas de $F_2$ son más
+intensas y duran más ($\ln(1000\,q)/\lambda$: 138 s con $q = 1$, 221 s con $q = 64$), así que casi siempre
+gana $F_2$.
 \end{pregunta}
 
-\begin{pregunta}{¿La animación es la misma corrida que la del gráfico?}
-No. Las animaciones son corridas de 1200 s, y el motor pesa las marcas con
-$e^{\lambda(t_0 - T_{sim}/2)}$ (para que los números no se vayan de rango). Al cambiar $T_{sim}$ cambia
-el redondeo, y en un sistema caótico eso alcanza para dar otra realización con la misma semilla. Las
-semillas de las animaciones se eligieron corriendo 24 semillas de 1200 s (\texttt{out/buscar}) y
-mirando qué fuente usa cada una. La salida de feromonas no cambia la dinámica: se comprobó que la
-semilla 1 da las mismas entregas con y sin ella.
+\begin{pregunta}{¿Por qué explorar sostiene las dos fuentes?}
+Una exploradora no sigue rastros a la ida: llega a cualquier fuente por azar, y a la vuelta deja marcas
+$\varphi$ de esa fuente. Con muchas exploradoras, la fuente que va perdiendo recibe marcas nuevas todo el
+tiempo y su rastro no se borra. Se ve en la animación del estado 2: las hormigas naranjas aparecen en
+los dos rastros.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué con los mismos parámetros una realización da 101 y otra 6?}
+Porque terminan en estados distintos. A, $q_2 = 16$, $\Pe = 0{,}01$, semilla 8: solo $F_2$, $Q = 101$
+s$^{-1}$. A, $q_2 = 16$, $\Pe = 0{,}02$, semilla 1: solo $F_1$, $Q = 6$ s$^{-1}$ (1\,\% de entregas de $F_2$).
+Los dos valores están en \texttt{barrido.csv}. El desvío de $Q$ entre realizaciones va del \cvMin{} al
+\cvMax\,\% de la media.
+\end{pregunta}
+
+\begin{pregunta}{¿Probaron cambiar el modelo para que haya más reparto?}
+Sí (\texttt{analisis/reparto.py}, \texttt{BITACORA.md}). Con autonomía de 40 s en vez de 138 s, casi todas
+las realizaciones reparten, pero la calidad casi no influye. Agregando que la explotadora elija el rastro
+al salir con probabilidad proporcional a su intensidad, la calidad vuelve a pesar y el caudal muestra
+un máximo interior en A, pero se pierde el estado ``las dos'' con fuentes iguales. Nos quedamos con el
+modelo de la consigna, que tiene los tres estados.
 \end{pregunta}
 
 \subsection{Estacionario}
@@ -156,3 +194,6 @@ Hipótesis (escrita antes del barrido) & Resultado & Por qué \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+Los tres estados no tenían hipótesis escrita antes del barrido: se analizaron después, mirando los
+datos. Por eso se presentan como observación, con la sensibilidad al umbral, y no como hipótesis cumplida.

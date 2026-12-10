@@ -1,35 +1,51 @@
 %=====================================================================
 \section{Resumen en una página}
 
-\begin{idea}[El trabajo en cinco frases]
+\begin{idea}[El trabajo en seis frases]
 \begin{enumerate}
   \item \textbf{Pregunta:} con dos fuentes de comida, ¿qué probabilidad de explorar $\Pe$ le conviene a la
-  colonia, según dónde están las fuentes (A a 90°, B a 180°) y cuánto mejor es una ($q_2$)?
+  colonia, según dónde están las fuentes (A a 90°, B a 180°) y cuánto mejor es una ($q_2$)? ¿Y en qué fuente
+  se estabiliza: en una, en la otra o en las dos?
   \item \textbf{Modelo:} agentes off-lattice tipo Vicsek. Las explotadoras siguen marcas de feromona
-  puntuales que decaen en el tiempo; las exploradoras caminan al azar a la ida.
+  puntuales de intensidad $I_0\,q\,e^{-\lambda(t - t_0)}$; las exploradoras caminan al azar a la ida.
   \item \textbf{Barrido:} $\Pe \in \{0; 0{,}005; \dots; 0{,}3\}$, $q_2 \in \{1, 4, 16, 64\}$, A y B, más una
   fuente sola como control: 72 configuraciones $\times$ \realizaciones{} realizaciones de \tsim{} s.
-  \item \textbf{Resultado:} el caudal es máximo con la exploración más chica barrida,
+  \item \textbf{Resultado 1, los estados:} cada realización termina en solo $F_1$, las dos o solo $F_2$.
+  Con poca exploración gana un solo rastro (el de la fuente mejor si $q_2$ es grande; cualquiera si son
+  iguales). Con mucha exploración la colonia sostiene las dos: con $q_2 = 1$ y $\Pe = 0{,}3$, \eAqUnoPeMax{}
+  en A (solo $F_1$/las dos/solo $F_2$).
+  \item \textbf{Resultado 2, el caudal:} es máximo con la exploración más chica barrida,
   $\Pe^* \approx 0{,}005$--$0{,}01$, para toda calidad y las dos disposiciones. Con $\Pe = 0{,}3$ cae al
-  \caidaMin--\caidaMax\,\% del máximo.
-  \item \textbf{Por qué:} las explotadoras que no encuentran rastro también caminan al azar, así que al
-  principio \emph{todas} exploran. Las exploradoras agregan poco y cuestan mucho: solo el \exitoExpMin--\exitoExpMax\,\% de sus salidas llega a una fuente, contra el \exitoEplMin--\exitoEplMax\,\% de las explotadoras (A, $q_2 = 16$).
-  Lo que más pesa es qué rastro se arma primero (retroalimentación positiva).
+  \caidaMin--\caidaMax\,\% del máximo: sostener las dos fuentes no conviene para comer.
+  \item \textbf{Por qué:} las exploradoras cuestan mucho: solo el \exitoExpMin--\exitoExpMax\,\% de sus
+  salidas llega a una fuente, contra el \exitoEplMin--\exitoEplMax\,\% de las explotadoras (A, $q_2 = 16$).
+  Y la colonia encuentra la fuente rica casi siempre sin ellas, porque las explotadoras que no ven rastro
+  también caminan al azar.
 \end{enumerate}
 \end{idea}
 
 \begin{ojo}[Lo que hay que decir con honestidad]
 \begin{itemize}
-  \item Las hipótesis de antes del barrido (\texttt{BITACORA.md}) esperaban un máximo interior en
+  \item Las hipótesis de antes del barrido (\texttt{BITACORA.md}) esperaban un máximo interior del caudal en
   $\Pe \approx 0{,}02$--$0{,}05$ para $q_2$ grande y un óptimo mayor en B. \textbf{No se cumplieron}: el
   óptimo está en el borde inferior del rango en todos los casos.
   \item $\Pe = 0$ contra el óptimo, $q_2 = 16$: A $\QceroA$ contra $\QoptA$; B $\QceroB$ contra $\QoptB$.
   Con \realizaciones{} realizaciones la diferencia es de 2,7 errores estándar en A y 1,7 en B:
   \emph{sugiere} que un poco de exploración ayuda, no lo demuestra.
-  \item El desvío entre realizaciones es enorme (\cvMin{} a \cvMax\,\% de la media). No es ruido de
-  medición: es que cada realización elige fuente y forma de rastro.
+  \item Los estados se definen con un umbral elegido por nosotros: solo $F_1$ si menos del \umbral\,\% de
+  las entregas viene de $F_2$, solo $F_2$ si más del \umbralAlto\,\%. El resultado cualitativo no depende
+  del umbral: con $q_2 = 1$ y $\Pe = 0{,}3$, \dosUmbralCinco{} realizaciones en las dos con umbral 5\,\% y
+  \dosUmbralVeinte{} con 20\,\%. Con $q_2 = 64$ y mucha exploración sí depende: ahí $F_2$ recibe entre el
+  80 y el 93\,\% de las entregas, y llamarlo ``las dos'' o ``solo $F_2$'' es cuestión de umbral.
+  \item Promediar entre realizaciones esconde los estados: una fracción media de 50\,\% puede ser mitad de
+  realizaciones en cada fuente. Por eso se muestra cada realización.
+  \item El desvío del caudal entre realizaciones es enorme (\cvMin{} a \cvMax\,\% de la media). No es ruido
+  de medición: cada realización termina en un estado distinto.
   \item Se agregaron tres reglas que la consigna no tenía (llegada por distancia, autonomía, salida al
   azar). La primera es indispensable: sin ella casi no hay entregas.
+  \item Se probaron variantes del modelo para que P\textsubscript{e} controle más la exploración
+  (autonomía 40 s, elección del rastro proporcional a su intensidad). Cambian el caudal pero pierden el
+  estado ``las dos''; se descartaron (\texttt{BITACORA.md}, 2026-12-09).
 \end{itemize}
 \end{ojo}
 
@@ -47,49 +63,58 @@ oral sobre la teoría (60 a 90 minutos en total, \texttt{docs/modalidad\_final.p
 Integrante & Páginas & Contenido & Tiempo \\
 \midrule
 Mauro & 1--14 & Portada, sistema real, pregunta, modelo, motor, parámetros, observables & 7:00 \\
-María & 15--24 & Control, comida acumulada, elección de fuente, animaciones de A, estacionario, caudal en A & 7:00 \\
-Ian & 25--34 & Disposición B, tiempo de viaje, óptimo, conclusiones, IA & 6:00 \\
+María & 15--25 & Control, comida acumulada, los tres estados con sus animaciones, mapas de estados, estacionario & 7:00 \\
+Ian & 26--37 & Caudal en A y B, tiempo de viaje, óptimo, conclusiones, IA & 6:00 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-El anexo (35--42) se muestra solo si preguntan: regla de llegada, paso temporal, estacionario y
-fracción de $F_2$ en B, tiempo de viaje en B, ida y vuelta por separado, y la animación sin exploradoras.
+El anexo (38--46) se muestra solo si preguntan: regla de llegada, paso temporal, estacionario y cada
+realización en B, fracción promedio de $F_2$ en A, tiempo de viaje en B, ida y vuelta por separado, y la
+animación sin exploradoras.
 
 \subsection*{Guion, diapositiva por diapositiva}
 
 \begin{description}[style=nextline,leftmargin=1.2em]
   \item[Sistema real (3)] Las hormigas no se hablan: dejan feromona. Seguir el rastro es explotar lo
   conocido; ignorarlo es explorar. Hay un compromiso: explorar puede encontrar algo mejor, pero cuesta.
-  \item[Pregunta (4)] La pregunta de la cátedra: injerencia de $\Pe$ sobre el caudal, según disposición y
-  calidad. Dos criterios de óptimo: máximo caudal, mínimo tiempo de viaje.
+  \item[Pregunta (4)] Injerencia de $\Pe$ sobre el caudal y sobre la fuente que usa la colonia, según
+  disposición y calidad. Dos criterios de óptimo: máximo caudal, mínimo tiempo de viaje.
   \item[Hormiga (6)] Estado, sorteo al salir, movimiento a rapidez constante. Dirección: ruido para la
   exploradora a la ida; ángulo de $\vect{K}$ si sigue un rastro.
   \item[Ciclo (7)] Ida, carga, vuelta, entrega. Resaltar las dos reglas nuestras: llegada a menos de
   $r_v$ y autonomía.
-  \item[Feromona (8)] Marca puntual, decae con $e^{-\lambda(t-t_F)}$, más fuerte y más duradera si la
-  fuente es rica. $R$ a la ida, $\varphi$ a la vuelta.
+  \item[Feromona (8)] Marca puntual, decae con $e^{-\lambda(t-t_0)}$, más fuerte y más duradera si la
+  fuente es rica: la calidad es la intensidad. $R$ a la ida, $\varphi$ a la vuelta.
   \item[Seguir un rastro (9)] $\vect{K}$ suma las marcas del cono pesadas por intensidad y distancia.
   La explotadora a la ida sigue $\varphi$ (hacia la comida); a la vuelta sigue $R$ (hacia casa).
   \item[Motor (11)] Orden del paso, cell index method con celdas de 2 cm, qué se escribe. El motor no
   calcula observables.
   \item[Parámetros (13)] Fijos, variables y de simulación. $P_e = 0$ va entre paréntesis porque es una
   referencia, no parte de la grilla original.
-  \item[Observables (14)] $C(t)$ pesada por calidad, $Q$ = pendiente en el estacionario, $T_v$ por tramo.
+  \item[Observables (14)] $C(t)$ pesada por calidad, $Q$ = pendiente en el estacionario, $T_v$ por tramo, y
+  el estado de cada realización según la fracción $f_2$ de entregas de $F_2$.
   \item[Control (16)] Una fuente: un rastro. Sin nada que descubrir, explorar solo cuesta.
   \item[Comida acumulada (17)] Transitorio de unos 1200 s y después una recta: de ahí sale $Q$.
-  \item[Qué fuente (18)] La misma configuración con dos semillas: una se queda con $F_2$, otra con $F_1$.
-  La elección se hace en los primeros minutos.
-  \item[Animaciones A (19, 20)] Primero rastros a las dos fuentes; después gana uno. En la 20, el rastro
-  de $F_2$ se desvía y el de $F_1$ es corto: gana $F_1$.
-  \item[Estacionario (21)] Ajustar desde otro instante cambia $Q$ a lo sumo un 7\,\%; las diferencias
+  \item[Tres estados (18)] La fracción de entregas de $F_2$ en el tiempo para tres realizaciones: una baja a
+  0 (solo $F_1$), otra sube a 1 (solo $F_2$), otra se queda cerca de 0,5 (las dos). El estado se elige en el
+  transitorio.
+  \item[Estados 1, 2 y 3 (19--21)] Las animaciones. Solo $F_1$: fuentes iguales, sin exploradoras, gana el
+  primer rastro. Las dos: con $\Pe = 0{,}3$ las exploradoras vuelven a encontrar la fuente menos usada y le
+  reponen el rastro. Solo $F_2$: $q_2 = 16$, las marcas de $F_2$ son más intensas y duran más.
+  \item[Mapa de estados A (22)] Para cada $q_2$ y $\Pe$, cuántas realizaciones terminan en cada estado.
+  Explorar empuja hacia ``las dos''; la calidad empuja hacia ``solo $F_2$''.
+  \item[Cada realización A (23)] Los puntos crudos: con poca exploración se amontonan arriba y abajo; con
+  mucha, en el medio. Mencionar la sensibilidad al umbral.
+  \item[Mapa de estados B (24)] Mismo patrón.
+  \item[Estacionario (25)] Ajustar desde otro instante cambia $Q$ a lo sumo un 7\,\%; las diferencias
   entre realizaciones son mucho mayores.
-  \item[Caudal A (22--24)] Máximo en el borde inferior, cae con $\Pe$ igual que el control. La fracción
-  de entregas de $F_2$ casi no depende de $\Pe$: la colonia encuentra la fuente rica aun sin exploradoras.
-  \item[B (25--27)] Mismo comportamiento que A.
-  \item[Tiempo de viaje (28, 29)] La mayoría de los viajes dura cerca de $d/v$; $\langle T_v\rangle$ sube con
+  \item[Caudal A (26, 27)] Máximo en el borde inferior, cae con $\Pe$ igual que el control.
+  \item[B (28--30)] Animación y caudal: mismo comportamiento que A.
+  \item[Tiempo de viaje (31, 32)] La mayoría de los viajes dura cerca de $d/v$; $\langle T_v\rangle$ sube con
   $\Pe$ pero con barras muy grandes.
-  \item[Óptimo (30, 31)] $\Pe^*$ por caudal y por tiempo de viaje, con la tabla. Explicar la barra:
+  \item[Óptimo (33, 34)] $\Pe^*$ por caudal y por tiempo de viaje, con la tabla. Explicar la barra:
   valores de $\Pe$ que no se distinguen del máximo a un error estándar.
-  \item[Conclusiones (33)] Las cinco frases. Mencionar que no se cumplió la hipótesis del máximo interior.
+  \item[Conclusiones (36)] Los estados, el caudal y el compromiso entre los dos: explorar sostiene las dos
+  fuentes, pero baja el caudal. Mencionar que no se cumplió la hipótesis del máximo interior.
 \end{description}

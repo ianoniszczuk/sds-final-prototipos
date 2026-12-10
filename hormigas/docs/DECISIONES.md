@@ -207,3 +207,27 @@ invalidaría el barrido.
 - **T_v**: duración de cada tramo completo (ida S→F, vuelta F→E) que termina después de
   T_trans. Las idas que terminan en abandono no son viajes completos y no entran.
 - **Barras de error**: desvío estándar entre realizaciones.
+- **Estado estacionario de una realización** (agregado el 2026-12-09): f₂ = fracción de las
+  entregas que vienen de F₂ en [T_trans, T_sim]. Solo F₁ si f₂ < 10 %, solo F₂ si f₂ > 90 %, las
+  dos en el medio. El umbral es nuestro; con 5 % o 20 % el resultado con fuentes iguales no cambia
+  (A, q₂ = 1, P_e = 0,3: 10 y 7 de 10 realizaciones en "las dos"). Con q₂ = 64 y P_e alto sí
+  depende, porque f₂ queda entre 0,8 y 0,93. Se muestra cada realización además del conteo, porque
+  el promedio de f₂ esconde los estados. Código: `analisis/figuras.py` (`estado`, `mapa_estados`).
+
+## 13. Variantes probadas para el reparto entre fuentes (descartadas)
+
+El 2026-12-09 se probó si cambiando reglas la colonia repartía mejor entre las fuentes
+(`analisis/reparto.py`, detalle y números en `BITACORA.md`):
+
+- **Autonomía 40 s** (`--autonomia 40`): casi todas las realizaciones reparten, pero la calidad
+  casi no influye en a qué fuente van.
+- **Elección proporcional del rastro** (`--eleccion proporcional`): al salir del hormiguero, la
+  explotadora elige una marca φ cercana con probabilidad proporcional a su intensidad. Con autonomía
+  40 s la calidad vuelve a pesar y Q tiene un máximo interior en A (barrido completo en
+  `out/analisis/barrido_v2.csv`, `analisis/barrido.py --modelo v2`), pero con fuentes iguales se
+  pierde el estado "las dos".
+- **Espera en el hormiguero** (`--sin-marcas espera` y `espera_vuelve`): casi no llega comida.
+- **λ = 0,02**: más realizaciones en una sola fuente.
+
+Se mantiene el modelo de la consigna, que tiene los tres estados. Las opciones quedan en el motor
+con valores por defecto que no cambian nada, para poder repetir la prueba.

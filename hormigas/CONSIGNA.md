@@ -124,6 +124,7 @@ dt, dt₂, T_sim y cantidad de realizaciones. Justificar dt y verificar que T_si
 - **Comida acumulada C(t):** suma de las entregas en el hormiguero hasta t, cada una pesada por la calidad q_i de la fuente de la que viene.
 - **Caudal estacionario Q:** pendiente de C(t) en el tramo estacionario, C ≈ Q·t, obtenida por regresión lineal. Es el observable escalar principal.
 - **Tiempo de viaje T_v:** tiempo entre dos cambios de tramo de una hormiga. Se registran por separado la ida (hormiguero → fuente i) y la vuelta (fuente i → hormiguero). El escalar es ⟨T_v⟩ en el estacionario.
+- **Estado estacionario (propuesto, 2026-12-09):** fracción f₂ de las entregas que vienen de F₂ en el estacionario. Cada realización termina en solo F₁ (f₂ < 10 %), las dos o solo F₂ (f₂ > 90 %); se cuenta cuántas realizaciones terminan en cada estado en función de P_e y q₂. Responde lo que esperaba el profesor: según P_e y la intensidad de la feromona de cada fuente, la colonia se estabiliza en una, en la otra o en las dos.
 
 ## Puntos a resolver
 
@@ -165,3 +166,5 @@ c- El código del motor de simulación y el código de análisis de resultados.
 10. **t₀ de la intensidad** es el instante en que se deposita cada marca, como dice la consigna. Se probó t₀ = inicio del tramo y no cambia nada importante. `docs/DECISIONES.md` §2.
 11. **Valores de I₀, λ, λ̃, α, τ** elegidos por el grupo: 1; 0,05 s⁻¹; 0,2 cm⁻¹; 0,3 rad; 0,5 s. Justificación y sondeo en `docs/DECISIONES.md` §6.
 12. **P_e = 0** se corre como referencia (sin exploradoras), además del rango de la tabla.
+13. **Estados estacionarios** como observable (agregado por el grupo el 2026-12-09, a pedido del profesor). Umbral del 10 % elegido por nosotros; ver `docs/DECISIONES.md` §12.
+14. **Variantes del modelo descartadas** (autonomía 40 s, elección proporcional del rastro, espera en el hormiguero, λ = 0,02): quedan como opciones del motor sin efecto por defecto. `docs/DECISIONES.md` §13.
