@@ -1347,3 +1347,18 @@ y una diapositiva nueva con la tabla del régimen con la fuente pobre más cerca
 22–29), dos preguntas nuevas (qué es Q; si se puede sacar la autonomía, con los datos de
 `tabla_sinaut.csv`). Se sacó de `teoria.tex` la lectura no comprobada sobre Deneubourg que
 mencionaba la entrada anterior. Los links de YouTube pendientes ahora son ocho.
+
+## 2026-12-11 (sigue) — Fusión con el trabajo de Ian sobre los tres estados estacionarios
+
+El remoto tenía cuatro commits de Ian del 2026-12-10 (`feccc37`, `ef17fc1`, `eb2e93a`,
+`0306bc3`): opciones del motor para variantes del reparto entre fuentes, el análisis de "los tres
+estados estacionarios" (`analisis/reparto.py`, `analisis/videos_regimen.py`) y la presentación y
+la guía con esos resultados. Parten del estudio con N = 300 y media vuelta, donde cada
+realización se quedaba con una fuente; ese régimen fue reemplazado por N = 1000 con salida al
+azar (`docs/DECISIONES.md` §13).
+
+**Decisión del usuario:** priorizar el estudio de N = 1000 y no arriesgar la reproducibilidad.
+La fusión conserva el árbol de este lado sin cambios: el motor es el mismo que generó
+`datos/defensa_n1000/` y los sondeos, byte a byte. Los cuatro commits quedan en la historia del
+repositorio, con sus entradas de bitácora, pero sus archivos no están en el árbol actual. Para
+verlos: `git show 0306bc3:hormigas/BITACORA.md`, o `git checkout 0306bc3` para el árbol completo.
