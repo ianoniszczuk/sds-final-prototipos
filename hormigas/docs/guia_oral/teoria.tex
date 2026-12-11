@@ -80,12 +80,12 @@ $\langle \cos(\theta(t) - \theta(0)) \rangle = e^{-D_\theta t}$. Entonces:
   \item \textbf{Transitorio}: al principio no hay rastros; todas salen a la vez y deambulan.
   \item \textbf{Estacionario}: las propiedades medias dejan de cambiar con el tiempo. Acá:
   $C(t)$ crece en forma lineal, con pendiente $Q$.
-  \item \textbf{Criterio usado}: se ajusta $Q$ desde distintos inicios $t_i$ y se mira desde cuándo
-  deja de depender de $t_i$ (figura del estacionario).
+  \item \textbf{Criterio usado}: $C(t)$ es casi una recta desde \ttrans{} s; se controla con el
+  cociente entre $Q$ de la segunda mitad de la ventana y el de la primera (mediana 1,07).
   \item \textbf{Realizaciones}: corridas independientes con distinta semilla. Las barras de error
   son el desvío estándar entre realizaciones (no entre ventanas de una misma corrida, que están
   correlacionadas).
-  \item \textbf{Ojo}: en este sistema una realización puede cambiar de fuente en medio de la
+  \item \textbf{Ojo}: la forma de los rastros cambia de una realización a otra y a lo largo de la
   corrida. Eso es parte de la dinámica y aumenta el desvío entre realizaciones.
 \end{itemize}
 
@@ -124,6 +124,10 @@ $E(Q, b) = \sum_j (C_j - Q t_j - b)^2$. Derivando e igualando a cero:
   experimentos con dos fuentes, la colonia puede quedar en la primera que encontró.
   \item \textbf{Exploración contra explotación}: un poco de ruido permite salir del estado
   atrapado; demasiado ruido desarma los rastros. Es el compromiso que estudia el trabajo.
+  \item \textbf{En nuestro modelo}: con salida al azar las dos fuentes quedan en uso y no hay
+  estado atrapado; con las reglas que concentran la colonia (media vuelta, regla k) gana casi
+  siempre la rica. Por eso el compromiso no se ve en el barrido. Con la fuente pobre más cerca,
+  la colonia sí queda atrapada (5 de 8 realizaciones).
 \end{itemize}
 
 \subsection{Adimensionalización}

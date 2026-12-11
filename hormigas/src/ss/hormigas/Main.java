@@ -6,7 +6,11 @@ package ss.hormigas;
  * Variables: --disposicion A|B|U  --q2  --pe
  * Fijos:     --n --v --lado --distancia --radio-vision --apertura --corte --i0 --lambda
  *            --lambda-tilde --alfa --tau --autonomia
+ * Reglas:    --llegada --salida-sin-comida --salida-con-comida --salida-hormiguero --t0-marca --eta
+ * En prueba (apagadas por defecto): --emision --radio-emision --alcance-olfato --olfato-lejano --distancia1
  * Simulación: --dt --dt2 --dt-feromonas --t-sim --semilla --celda --salida
+ *
+ * La lista completa, con su significado, sale con --ayuda.
  */
 public final class Main {
     public static void main(String[] args) throws Exception {
@@ -40,6 +44,7 @@ public final class Main {
                 case "--v" -> p.v = Double.parseDouble(v);
                 case "--lado" -> p.lado = Double.parseDouble(v);
                 case "--distancia" -> p.distancia = Double.parseDouble(v);
+                case "--distancia1" -> p.distancia1 = Double.parseDouble(v);
                 case "--radio-vision" -> p.radioVision = Double.parseDouble(v);
                 case "--apertura" -> p.aperturaGrados = Double.parseDouble(v);
                 case "--corte" -> p.corte = Double.parseDouble(v);
@@ -53,6 +58,14 @@ public final class Main {
                 case "--llegada" -> p.llegadaCirculo = v.equals("circulo");
                 case "--salida-sin-comida" -> p.salidaAzar = v.equals("azar");
                 case "--salida-con-comida" -> p.entregaAzar = v.equals("azar");
+                case "--olfato-lejano" -> p.olfatoExacto = v.equals("exacto");
+                case "--salida-hormiguero" -> p.salidaK = v.equals("k");
+                case "--emision" -> p.emision = Double.parseDouble(v);
+                case "--radio-emision" -> p.radioEmision = Double.parseDouble(v);
+                case "--alcance-olfato" -> {
+                    if (v.equals("corte")) p.olfatoSinCorte = true;
+                    else p.alcanceOlfato = Double.parseDouble(v);
+                }
                 case "--t0-marca" -> p.t0Deposito = v.equals("deposito");
                 case "--dt" -> p.dt = Double.parseDouble(v);
                 case "--dt2" -> p.dt2 = Double.parseDouble(v);
@@ -75,10 +88,17 @@ public final class Main {
                   --q2 Q                calidad de F2 (q1 = 1)
                   --pe P                probabilidad de salir como exploradora
                   --n --v --lado --distancia --radio-vision --apertura --corte
+                  --distancia1 D        distancia hormiguero-F1 si es distinta de la de F2 (por defecto, --distancia)
                   --i0 --lambda --lambda-tilde --alfa --tau --autonomia
                   --eta H               ruido angular U[−H, H] de la que sigue un rastro (0: sin ruido)
-                  --llegada circulo|cono  --salida-sin-comida azar|media_vuelta  --salida-con-comida azar|media_vuelta
+                  --llegada circulo|cono  --salida-sin-comida azar|media_vuelta  --salida-con-comida azar|media_vuelta  --salida-hormiguero k
                   --t0-marca tramo|deposito
+                  --emision M           el hormiguero emite R con intensidad M y la fuente i emite φ con q_i·M (0: no emiten)
+                  --radio-emision R     alcance de la emisión en cm (por defecto ln(q·M)/λ̃)
+                  --alcance-olfato R|corte  hasta qué distancia cuentan las marcas del cono (por defecto el radio de visión;
+                                        corte: sin límite propio, hasta ln(1/corte)/λ̃). La llegada sigue siendo a --radio-vision
+                  --olfato-lejano agregado|exacto  con olfato largo, cómo se suman las celdas a más del radio de visión
+                                        (agregado: cada celda como una marca de peso Σw en su centro de pesos)
                   --dt --dt2 --dt-feromonas --t-sim --semilla --celda
                   --salida DIR          carpeta de salida (estatico, estados, eventos, resumen)""";
     }

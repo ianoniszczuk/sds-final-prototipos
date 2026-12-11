@@ -1,158 +1,235 @@
 %=====================================================================
 \section{Resultados, figura por figura}
 
-\textbf{De dónde salen.} Barrido \texttt{analisis/barrido.py correr --semillas 10}: disposiciones A y B
-con $q_2 \in \{1, 4, 16, 64\}$, más el control de una fuente, y $\Pe \in \{0; 0{,}005; 0{,}01; 0{,}02;
-0{,}05; 0{,}1; 0{,}2; 0{,}3\}$. Son 72 configuraciones $\times$ \realizaciones{} semillas = 720 corridas de
-\tsim{} s, que tardaron 20 minutos en la máquina del grupo. La tabla es \texttt{out/analisis/barrido.csv};
-las figuras, \texttt{analisis/figuras.py}; los números de las diapositivas y de esta guía,
-\texttt{analisis/figuras\_ppt.py} (escribe \texttt{presentacion/numeros.tex}).
+\textbf{De dónde salen.} Barrido con $N = 1000$ y salida al azar: disposiciones A y B con siete
+valores de $q_2$ (1, 2, 4, 8, 16, 32 y 64), más el control de una fuente, y ocho valores de $\Pe$
+(0; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2 y 0,3).
 
-\begin{ojo}[Por qué solo cuatro valores de $q_2$ y diez semillas]
-Con 7 valores de $q_2$ y 20 semillas el barrido tardaba casi una hora: diez corridas en paralelo
-tardan unos 14 s cada una (2 a 4 s cuando corre una sola). Se usó un valor de $q_2$ por cada factor 4
-y las 10 realizaciones que pide la consigna como mínimo. Está en \texttt{DECISIONES.md} §7.
-\end{ojo}
+Son 120 configuraciones $\times$ \realizaciones{} semillas = 1200 corridas de
+\tsim{} s, con ventana $[\ttrans, \tsim]$ s.
+
+Todo está en \texttt{datos/defensa\_n1000/}:
+\begin{itemize}
+  \item \texttt{barrido\_n1000.csv}: una fila por corrida.
+  \item \texttt{resumen.txt}: medias por punto y óptimos.
+  \item \texttt{agrupado.txt} y \texttt{colapso.txt}: curvas juntando calidades.
+  \item \texttt{figuras/}: las figuras, copiadas a la presentación con el prefijo \texttt{n1000\_}.
+\end{itemize}
+Se generan con \texttt{analisis/defensa\_n1000.py} y \texttt{analisis/agrupado\_n1000.py}.
 
 \subsection{Control: una sola fuente}
 \begin{itemize}
-  \item Se forma un solo rastro hormiguero--fuente. Explorar no tiene nada que descubrir.
-  \item $Q = \QUcero$ s$^{-1}$ con $\Pe = 0$ y $\QUmax$ s$^{-1}$ con $\Pe = 0{,}3$: cae con $\Pe$, como
-  se esperaba (hipótesis 1 de la bitácora, \textbf{se cumplió}).
-  \item Con $q_2 = 1$ las dos disposiciones dan lo mismo que una fuente: dos fuentes iguales no
-  rinden el doble, porque la colonia termina usando una (o reparte, mitad y mitad en promedio).
+  \item Se forma el rastro hormiguero--fuente. Explorar no tiene nada que descubrir.
+  \item $Q = 4{,}7 \pm 1{,}3$ s$^{-1}$ con $\Pe = 0$ y $3{,}1 \pm 0{,}5$ con $\Pe = 0{,}3$ (\texttt{resumen.txt}):
+  misma forma que con dos fuentes, meseta y caída.
+  \item Dos fuentes iguales rinden más que una, pero no el doble: $7{,}32 \pm 0{,}17$ ($q_2 = 1$, 160
+  corridas) contra $4{,}49 \pm 0{,}14$ (una fuente, 80 corridas), un factor 1,6 (\texttt{agrupado.txt}).
 \end{itemize}
 
-\subsection{Comida acumulada y elección de fuente}
+\subsection{Comida acumulada y reparto entre fuentes}
 \begin{center}
-\includegraphics[width=0.48\textwidth]{entregas_A}\hfill
-\includegraphics[width=0.48\textwidth]{entregas_A_atrapada}
+\includegraphics[width=0.48\textwidth]{n1000_comida_A}\hfill
+\includegraphics[width=0.48\textwidth]{n1000_entregas_A_q4}
 \end{center}
 \begin{itemize}
   \item $C(t)$ arranca tarde (las primeras hormigas tardan en encontrar algo), acelera mientras se
-  arma el rastro y después es una recta. $Q$ es la pendiente en $[\ttrans, \tsim]$ s.
-  \item Izquierda: A, $q_2 = 16$, $\Pe = 0{,}01$, semilla 8 ($Q = 101$ s$^{-1}$): la colonia se queda con
-  $F_2$. Derecha: A, $q_2 = 16$, $\Pe = 0{,}02$, semilla 1 ($Q = 6$ s$^{-1}$, 1\,\% de entregas de $F_2$):
-  se queda con $F_1$. Los dos valores están en \texttt{barrido.csv}.
-  \item \textbf{La elección se hace en los primeros minutos y no cambia.} Es la retroalimentación
-  positiva: el rastro más usado recibe más marcas, atrae más hormigas y el otro se borra.
+  arman los rastros y después es casi una recta. $Q$ es la pendiente en $[\ttrans, \tsim]$ s.
+  \item Izquierda: A, $q_2 = 4$, $\Pe = 0{,}02$, las 10 realizaciones. Derecha: entregas por segundo de
+  cada fuente en una realización del mismo caso.
+  \item \textbf{Las dos fuentes mantienen entregas durante toda la corrida.} Con $q_2 \le 4$ la fuente
+  minoritaria aporta más del 5\,\% de las entregas en las 480 corridas.
+  \item El estacionario no es estricto: $Q$ de la segunda mitad de la ventana sobre el de la primera
+  tiene mediana 1,07 y percentiles 10--90 de 0,84 a 1,41.
 \end{itemize}
 
-\begin{pregunta}{¿Por qué con los mismos parámetros una realización da 101 y otra 6?}
-Porque el sistema es una competencia entre rastros que se decide con pocas hormigas al principio,
-cuando el ruido manda. El rastro que se refuerza primero gana. Con $q_2 = 16$ las marcas de $F_2$
-son 16 veces más fuertes, pero si el rastro de $F_1$ ya tiene muchas hormigas, o el de $F_2$ se
-desvía (animación de la diapositiva 20), gana $F_1$. Por eso las barras de error son tan grandes:
-el desvío de $Q$ entre realizaciones va del \cvMin{} al \cvMax\,\% de la media.
+\begin{pregunta}{Antes decían que la colonia elegía una fuente. ¿Qué cambió?}
+La regla de salida. Con media vuelta al entregar, la hormiga vuelve siempre a su mismo rastro y la
+colonia termina concentrada en una fuente. Con salida al azar del hormiguero, cada viaje vuelve a
+elegir entre los dos rastros y las dos fuentes quedan en uso. Se eligió la salida al azar para poder
+medir el reparto entre fuentes; cuesta la mitad del caudal (\texttt{DECISIONES.md} §13).
 \end{pregunta}
 
 \begin{pregunta}{¿La animación es la misma corrida que la del gráfico?}
-No. Las animaciones son corridas de 1200 s, y el motor pesa las marcas con
-$e^{\lambda(t_0 - T_{sim}/2)}$ (para que los números no se vayan de rango). Al cambiar $T_{sim}$ cambia
-el redondeo, y en un sistema caótico eso alcanza para dar otra realización con la misma semilla. Las
-semillas de las animaciones se eligieron corriendo 24 semillas de 1200 s (\texttt{out/buscar}) y
-mirando qué fuente usa cada una. La salida de feromonas no cambia la dinámica: se comprobó que la
-semilla 1 da las mismas entregas con y sin ella.
+No. Las animaciones son corridas nuevas de 1200 s con los mismos parámetros
+(\texttt{analisis/videos\_n1000.py}). El motor pesa las marcas con $e^{\lambda(t_0 - T_{sim}/2)}$ para
+que los números no se vayan de rango; al cambiar $T_{sim}$ cambia el redondeo, y en un sistema caótico
+eso alcanza para dar otra realización con la misma semilla.
 \end{pregunta}
 
-\subsection{Estacionario}
-\begin{center}\includegraphics[width=0.6\textwidth]{estacionario_inicio_A}\end{center}
+\subsection{Qué fuente se usa}
+\begin{center}\includegraphics[width=0.6\textwidth]{n1000_fraccion_f2_q2}\end{center}
 \begin{itemize}
-  \item Se ajusta $Q$ empezando en distintos $t_i$ y se divide por el de 1200 s. Promedio sobre todos
-  los $\Pe$ y realizaciones de cada $q_2$.
-  \item Desde 1200 s cambia a lo sumo un 7\,\% (A y B). El desvío entre realizaciones es mucho mayor.
-  Con $q_2 = 64$ sigue subiendo un poco: la colonia mejora el rastro todavía. Para la comparación
-  entre $\Pe$ no importa, porque el error que introduce es chico frente a la dispersión.
+  \item Fracción de las entregas que vienen de $F_2$, juntando todos los $\Pe$ (80 corridas por punto):
+  en A va de $0{,}505 \pm 0{,}016$ ($q_2 = 1$) a $0{,}882 \pm 0{,}009$ ($q_2 = 64$); en B, de
+  $0{,}477 \pm 0{,}015$ a $0{,}819 \pm 0{,}011$.
+  \item Siempre por debajo del reparto proporcional a la calidad, $q_2/(1 + q_2)$ (0,985 con $q_2 = 64$).
+  \item No depende de $\Pe$. Sí de la disposición: A queda por encima de B para $q_2 \ge 2$.
 \end{itemize}
 
 \subsection{Caudal contra $\Pe$}
 \begin{center}
-\includegraphics[width=0.48\textwidth]{caudal_pe_A}\hfill
-\includegraphics[width=0.48\textwidth]{caudal_rel_pe_A}
+\includegraphics[width=0.48\textwidth]{n1000_caudal_pe_A}\hfill
+\includegraphics[width=0.48\textwidth]{n1000_caudal_colapso}
 \end{center}
 \begin{itemize}
-  \item Escala logarítmica a la izquierda: $Q$ crece casi proporcional a $q_2$ (cada entrega pesa $q_2$).
-  \item A la derecha, cada curva dividida por su máximo: todas tienen la misma forma, también el
-  control. \textbf{Máximo en $\Pe = 0{,}005$--$0{,}01$ y caída hasta el \caidaMin--\caidaMax\,\% con
-  $\Pe = 0{,}3$.}
-  \item B da lo mismo (diapositivas 26 y 27).
+  \item Izquierda, escala logarítmica: $Q$ crece con $q_2$ (cada entrega de $F_2$ pesa $q_2$). Todas las
+  curvas tienen la misma forma.
+  \item Derecha (anexo de la presentación): cada curva dividida por su media en $\Pe \le 0{,}05$,
+  juntando los 7 valores de $q_2$ (70 corridas por punto). A y B coinciden dentro del error.
+  \item \textbf{Meseta entre $\Pe = 0$ y $0{,}05$, caída después.} Relativo a la media de cada grupo
+  (\texttt{agrupado.txt}, 140 corridas por valor):
 \end{itemize}
 
 \begin{center}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{cccc}
+\begin{tabular}{lcccccccc}
 \toprule
-\multicolumn{4}{l}{\textbf{A}} \\
-$q_2$ & $\Pe^*$ & indistinguibles & $Q$ (s$^{-1}$) \\
+$\Pe$ & 0 & 0,005 & 0,01 & 0,02 & 0,05 & 0,1 & 0,2 & 0,3 \\
 \midrule
-\tablaOptQA
-\bottomrule
-\end{tabular}\hspace{2em}
-\begin{tabular}{cccc}
-\toprule
-\multicolumn{4}{l}{\textbf{B}} \\
-$q_2$ & $\Pe^*$ & indistinguibles & $Q$ (s$^{-1}$) \\
-\midrule
-\tablaOptQB
+$Q$ relativo & 1,14 & 1,13 & 1,09 & 1,10 & 1,08 & 0,97 & 0,80 & 0,69 \\
+Error estándar & 0,02 & 0,03 & 0,02 & 0,02 & 0,02 & 0,02 & 0,02 & 0,01 \\
 \bottomrule
 \end{tabular}
 \end{center}
-``Indistinguibles'': los $\Pe$ cuya media está a menos de un error estándar ($\sigma/\sqrt{n}$, combinado
-en cuadratura) de la del máximo. Es un criterio laxo: a un error estándar, dos puntos iguales se
-distinguen por azar un tercio de las veces.
+Con $\Pe = 0{,}3$ se pierde un 39\,\% del caudal de $\Pe = 0$ ($0{,}69/1{,}14$). Las entregas por corrida
+bajan de 8827 a 5349 y los abandonos por autonomía suben de 3511 a 5041.
 
 \begin{pregunta}{¿Entonces no hay un óptimo interior?}
-En el rango barrido, no. El máximo está en $\Pe = 0{,}005$ o $0{,}01$, el borde inferior de los valores
-con exploradoras. Comparado con $\Pe = 0$ hay un indicio de que un poco de exploración ayuda:
-con $q_2 = 16$, A pasa de $\QceroA$ a $\QoptA$ (2,7 errores estándar) y B de $\QceroB$ a $\QoptB$
-(1,7). Con 10 realizaciones no se puede afirmar. La hipótesis de un máximo en $0{,}02$--$0{,}05$
-\textbf{no se cumplió}.
+En este modelo, no. El $\Pe$ del máximo salta entre 0,005 y 0,1 según $q_2$ y su rango indistinguible
+llega casi siempre al borde inferior (\texttt{resumen.txt}, bloque de óptimos). Agrupando todas las
+calidades, el valor más alto es $\Pe = 0$. La respuesta a la pregunta del pizarrón, para estas
+posiciones y calidades, es: cualquier valor entre 0 y 0,05, y no depende de $q_2$ ni de la disposición.
 \end{pregunta}
 
 \begin{pregunta}{¿Por qué explorar sirve tan poco?}
-Por dos motivos que medimos:
 \begin{enumerate}
   \item \textbf{Las explotadoras también exploran.} Si no hay marcas en el cono caminan al azar, igual
-  que una exploradora. Al principio no hay rastros, así que todas exploran. La fracción de entregas de
-  $F_2$ con $q_2 = 64$ es de más del \fracMin\,\% para todo $\Pe$, también con $\Pe = 0$.
-  \item \textbf{Una exploradora casi nunca llega.} Solo el \exitoExpMin--\exitoExpMax\,\% de las salidas de
-  una exploradora termina en una fuente, contra el \exitoEplMin--\exitoEplMax\,\% de las explotadoras (A,
-  $q_2 = 16$, salidas entre 1200 y 2200 s). El resto vuelve por autonomía, sin comida, después de
-  hasta 138 s. Además, con más exploradoras los rastros tienen menos hormigas y las explotadoras
-  también se pierden más (89\,\% de éxito con $\Pe = 0{,}01$, 62\,\% con $0{,}3$).
+  que una exploradora. Con $\Pe = 0$ hay 3511 abandonos por autonomía por corrida: son hormigas que
+  caminaron 138 s sin encontrar nada. La salida al azar del hormiguero agrega más exploración.
+  \item \textbf{No hay nada por descubrir.} Las dos fuentes están desde $t = 0$ y con 1000 hormigas
+  se encuentran en los primeros segundos.
+  \item \textbf{Cada exploradora es una hormiga menos en el rastro}, y vuelve sin comida más seguido:
+  por eso a partir de $\Pe = 0{,}1$ el caudal cae.
 \end{enumerate}
 \end{pregunta}
 
 \subsection{Tiempo de viaje}
 \begin{center}
-\includegraphics[width=0.48\textwidth]{histograma_viaje_A}\hfill
-\includegraphics[width=0.48\textwidth]{viaje_pe_A}
+\includegraphics[width=0.48\textwidth]{n1000_histograma_viaje_A}\hfill
+\includegraphics[width=0.48\textwidth]{n1000_viaje_pe_A}
 \end{center}
 \begin{itemize}
-  \item Histograma (A, $q_2 = 16$, $\Pe = 0{,}01$, las 10 realizaciones, viajes completos en el
-  estacionario, escala logarítmica): casi todos los viajes duran cerca de $d/v = 17{,}6$ s. Los picos en
-  44 y 68 s son las semillas 10 y 4, cuyo rastro hace un rodeo: todos sus viajes duran eso (mediana de
-  44,4 s en la semilla 10). Las idas se cortan en $T_a = 138$ s.
-  \item $\langle T_v \rangle$ entre 20 y 40 s con $\Pe \le 0{,}05$ y entre 33 y 50 s con $\Pe \ge 0{,}2$, con
-  barras enormes: el promedio lo decide la forma del rastro de cada realización. El óptimo por tiempo
-  de viaje no se distingue entre 0,005 y 0,05 en casi todos los casos. Hipótesis 5 (óptimo en el
-  borde inferior): \textbf{compatible}, pero el observable es poco sensible.
-  \item Solo cuentan los viajes completos: una ida que termina por autonomía no es un viaje. Por eso
-  $T_v$ no castiga directamente a las exploradoras perdidas; el caudal sí.
+  \item Histograma (A, $q_2 = 4$, $\Pe = 0{,}02$, las 10 realizaciones, viajes completos en el
+  estacionario, escala logarítmica): pico en $d/v = 17{,}6$ s, el viaje directo por el rastro, y una
+  cola larga de hormigas que pierden el rastro y lo reencuentran. $\langle T_v \rangle = 46{,}8$ s. Las idas
+  se cortan en $T_a = 138$ s.
+  \item $\langle T_v \rangle$ entre 39 y 69 s según el punto, con desvíos de 5 a 22 s. \textbf{No se ve
+  dependencia con $\Pe$}, y el $\Pe$ del mínimo no se repite entre valores vecinos de $q_2$.
+  \item Con estos datos el tiempo de viaje no sirve para definir un óptimo. Además solo cuentan los
+  viajes completos: una ida que termina por autonomía no es un viaje, así que $T_v$ no castiga a las
+  hormigas perdidas; el caudal sí.
 \end{itemize}
 
-\subsection{Las hipótesis, una por una}
+\subsection{Las hipótesis del barrido, una por una}
 \begin{center}
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}p{6.8cm} p{1.9cm} p{6.5cm}@{}}
+\begin{tabular}{@{}p{6.6cm} p{2.1cm} p{6.5cm}@{}}
 \toprule
 Hipótesis (escrita antes del barrido) & Resultado & Por qué \\
 \midrule
-1. Con una fuente, $Q$ baja con $\Pe$ & Se cumplió & $\QUcero$ a $\QUmax$ s$^{-1}$ \\
-2. Máximo interior en $0{,}02$--$0{,}05$ para $q_2$ grande & No & Máximo en 0,005--0,01; solo un indicio contra $\Pe = 0$ \\
-3. Con $q_2$ chico el máximo es más chato & No se ve & Todas las curvas relativas tienen la misma forma \\
-4. En B, $\Pe^*$ mayor que en A & No & Mismo $\Pe^*$ dentro de la resolución \\
-5. Óptimo por $\langle T_v\rangle$ en el borde inferior & Compatible & Indistinguible entre 0,005 y 0,05 \\
+1. Las dos fuentes mantienen caudal & Se cumplió & Minoritaria sobre 5\,\% en las 480 corridas con $q_2 \le 4$ \\
+2. La fracción de $F_2$ crece con $q_2$ ($> 0{,}9$ con 64) y no depende de $\Pe$ & A medias & Crece, pero satura en 0,88 (A) y 0,82 (B) \\
+3. $Q$ baja con $\Pe$, sin máximo interior & Se cumplió & Meseta hasta 0,05 y caída \\
+4. Desvío relativo de $Q$ menor que 30\,\% & Se cumplió & Mediana 23\,\%; menor que 30\,\% en el 92\,\% de los puntos \\
+5. A y B dan el mismo $\Pe^*$ & Se cumplió & Las curvas agrupadas coinciden \\
 \bottomrule
 \end{tabular}
 \end{center}
+La hipótesis 3 es la del agente que escribió la bitácora ese día; la hipótesis \emph{del grupo} es la
+contraria (sección siguiente).
+
+%=====================================================================
+\section{La hipótesis del grupo y el análisis extra}
+
+Versión completa, con todas las tablas, en \texttt{docs/HIPOTESIS\_Y\_CONCLUSION.md}.
+
+\begin{idea}[La hipótesis]
+Existe una probabilidad de explorar óptima mayor que cero: $Q(\Pe)$ tiene un máximo interior.
+\textbf{Mecanismo:} la colonia se concentra en una fuente; si es la pobre, solo las exploradoras
+encuentran la rica y la mudan. Hacen falta dos cosas a la vez: \emph{que haya algo que ganar} (que la
+colonia quede atrapada en la pobre) y \emph{que explorar sea barato}.
+\end{idea}
+
+\subsection{Análisis extra: el costo de explorar según la detección}
+\begin{center}\includegraphics[width=0.8\textwidth]{costo_explorar_barras}\end{center}
+\begin{itemize}
+  \item \textbf{Observable:} $R(\Pe) = Q(\Pe)/Q(0)$. Mayor que 1: explorar conviene. Menor: cuesta.
+  \item Se mide en 18 variantes del modelo de detección, con $N = 1000$, $q_2 = 4$, 4 realizaciones
+  (una con 10). La tabla es \texttt{costo\_explorar.csv}, en la carpeta
+  \texttt{datos/sondeo\_2026-12-10/}, y el script, \texttt{analisis/costo\_explorar.py}.
+  \item \textbf{Qué se cambió:} que las fuentes y el hormiguero emitan feromona (intensidad $M$), que
+  el olfato llegue más lejos que 8 cm (23 o 34,5 cm), $\lambda$, $\tilde\lambda$, $\alpha$, y la regla de
+  salida (azar, media vuelta, o hacia donde hay más feromona: ``regla k'').
+  \item \textbf{Resultado:} con salida al azar, $R(0{,}1)$ pasa de $0{,}55 \pm 0{,}09$ (cono de 8 cm, sin
+  emisión) a $0{,}96 \pm 0{,}09$ (emisión $M = 100$ y olfato de 23 cm, 10 realizaciones). Explorar pasa de
+  costar el 45\,\% del caudal a no costar nada medible.
+  \item \textbf{Ninguna variante confirmada tiene $R > 1$.} Las dos que lo superan (olfato de 34,5 cm
+  con emisión, $1{,}30 \pm 0{,}29$; $\lambda = 0{,}02$, $1{,}17 \pm 0{,}27$) tienen 4 realizaciones y lo
+  hacen por un error estándar.
+\end{itemize}
+
+\begin{ojo}[El indicio que desapareció]
+Con 4 realizaciones, la variante de olfato de 23 cm daba $R(0{,}1) = 1{,}12 \pm 0{,}10$. Se repitió con
+10 y quedó en $0{,}96 \pm 0{,}09$ (\texttt{tabla\_olfato\_conf.csv}). Si preguntan por las dos barras
+que pasan de 1: ``son de 4 realizaciones; la única que repetimos con 10 volvió a la meseta''.
+\end{ojo}
+
+\textbf{Lectura.} Cambiar la detección cumple la segunda condición (explorar barato), no la primera
+(que haya algo que ganar). La curva se aplana hasta una meseta; no aparece un máximo.
+
+\subsection{Por qué en este modelo no hay nada que ganar}
+\begin{enumerate}
+  \item La explotadora sin rastro camina al azar: con $\Pe = 0$ la colonia igual explora. $\Pe$ mide
+  exploración \emph{adicional}.
+  \item Las dos fuentes están desde $t = 0$, a la misma distancia, y no se agotan.
+  \item La suma vectorial pesa la calidad desde la primera marca: cuando la colonia se concentra, lo
+  hace casi siempre en la rica (con regla k y $\Pe = 0$ quedó en la pobre 1 corrida de 8 sin emisión
+  y 0 de 4 con emisión; \texttt{tabla\_k.csv}, \texttt{tabla\_emision.csv}).
+  \item No conocemos la relación entre lo que emite una fuente y lo que deposita una hormiga ($M$),
+  ni el alcance real del olfato. Son los parámetros que más mueven el costo de explorar.
+\end{enumerate}
+
+\subsection{El régimen donde la hipótesis tiene sentido: fuente pobre cerca}
+Punto g de la consigna: $F_1$ (pobre) a 75 cm y $F_2$ (rica) a 150 cm, disposición B, regla k,
+$N = 1000$, $q_2 = 8$, 8 realizaciones. En la presentación está en el anexo (página 39).
+La tabla es \texttt{tabla\_trampa.csv}, en \texttt{datos/sondeo\_2026-12-11/}, y el script,
+\texttt{analisis/sondeo\_trampa.py}.
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+$\Pe$ & 0 & 0,05 & 0,1 & 0,3 \\
+\midrule
+$Q$ medio $\pm$ error estándar & $79 \pm 15$ & $81 \pm 22$ & $94 \pm 17$ & $53 \pm 11$ \\
+Quedan en la fuente pobre & 5 de 8 & 5 de 8 & 2 de 8 & 3 de 8 \\
+$Q$ si queda en la pobre & 18 a 66 & 41 a 44 & 31 y 32 & 15 a 21 \\
+$Q$ si va a la rica & 76 a 152 & 76 a 190 & 74 a 153 & 72 a 77 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{La trampa existe:} sin exploradoras la colonia queda en la pobre en 5 de 8.
+  \item \textbf{El máximo no se confirma:} $Q(0{,}1)$ supera a $Q(0)$ en 0,7 errores estándar. El
+  criterio, escrito antes de correr, pedía más de 2.
+  \item \textbf{Se ven los dos efectos, uno contra el otro:} con $\Pe = 0{,}1$ quedan atrapadas 2 de 8 en
+  lugar de 5 de 8 (tampoco significativo con 8), y una colonia atrapada entrega 66 sin exploradoras y
+  31 con $\Pe = 0{,}1$.
+\end{itemize}
+
+\begin{idea}[Cómo decir la conclusión]
+``Nuestra hipótesis era que existe una probabilidad de explorar óptima mayor que cero. Con este
+modelo no la pudimos mostrar: el caudal es máximo, o indistinguible del máximo, sin exploradoras.
+No la descartamos. Medimos que el costo de explorar depende de cómo se modela la detección, que es
+justo lo que no conocemos del sistema real, y encontramos por qué en este modelo no hay beneficio.
+En el escenario donde la hipótesis tiene sentido, con la fuente pobre más cerca, aparecen el
+beneficio y el costo de explorar y con nuestra estadística se compensan.''
+\end{idea}

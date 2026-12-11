@@ -29,6 +29,8 @@ analisis/          Python (.venv con numpy, matplotlib, imageio-ffmpeg)
   videos.py        corre y anima los casos de la presentación
   figuras_ppt.py   copia figuras a presentacion/ y escribe presentacion/numeros.tex
   sondeo_ruido.py  sondeo de ruido, N y salida al azar (datos/sondeo_2026-12-10)
+  costo_explorar.py  análisis extra: Q(Pe)/Q(0) por variante de detección (lee las tablas del sondeo)
+  sondeo_trampa.py  fuente pobre cerca y rica lejos, regla k (datos/sondeo_2026-12-11)
   parcial.py       vista parcial de un barrido en curso
   defensa_n1000.py tabla, figuras y números del barrido definitivo (datos/defensa_n1000)
   agrupado_n1000.py  curva Q(Pe) juntando todos los q2 (datos/defensa_n1000/agrupado.txt)

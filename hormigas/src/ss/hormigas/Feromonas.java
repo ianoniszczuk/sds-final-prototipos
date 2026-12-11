@@ -52,10 +52,70 @@ public final class Feromonas {
      * rectángulo que contiene al cono. Devuelve false si no hay ninguna marca en el cono.
      */
     public boolean sumar(double x, double y, double hx, double hy, double radio, double cosSemi,
-                         double[] tablaExp, double pasoTabla, double t, double[] k) {
+                         double[] tablaExp, double pasoTabla, double t, double rCerca, double[] k) {
         double[] caja = Geometria.cajaCono(x, y, hx, hy, radio, cosSemi);
         int i0 = indice(caja[0]), i1 = indice(caja[1]);
         int j0 = indice(caja[2]), j1 = indice(caja[3]);
+        double r2 = radio * radio;
+        double kx = 0, ky = 0;
+        boolean alguna = false;
+        // Descarte de celdas enteras: una marca está a lo sumo a media diagonal (semi) del centro de
+        // su celda, y g(p) = p·h − |p|·cosSemi cambia a lo sumo 2 por unidad de distancia.
+        double semi = lado * 0.70710678118654752 * 1.001;
+        double rLejos = (radio + semi) * (radio + semi);
+        double rAgregado = (rCerca + semi) * (rCerca + semi);
+        for (int j = j0; j <= j1; j++) {
+            double cy = minimo + (j + 0.5) * lado - y;
+            for (int i = i0; i <= i1; i++) {
+                Celda c = celdas[j * m + i];
+                if (c.n == 0) continue;
+                double cx = minimo + (i + 0.5) * lado - x;
+                double c2 = cx * cx + cy * cy;
+                if (c2 > rLejos) continue;
+                if (cx * hx + cy * hy - Math.sqrt(c2) * cosSemi < -2 * semi) continue;
+                vivas -= c.compactar(t);
+                if (c2 > rAgregado) {
+                    // Celda lejana (todas sus marcas a más de rCerca): se suma como una sola marca
+                    // de peso Σw ubicada en el centro de pesos de la celda.
+                    if (c.n == 0) continue;
+                    double dx = c.sx / c.sw - x, dy = c.sy / c.sw - y;
+                    double d2 = dx * dx + dy * dy;
+                    if (d2 > r2) continue;
+                    double d = Math.sqrt(d2);
+                    if (dx * hx + dy * hy < d * cosSemi) continue;
+                    double f = c.sw * tablaExp[(int) (d / pasoTabla)] / d;
+                    kx += f * dx;
+                    ky += f * dy;
+                    alguna = true;
+                    continue;
+                }
+                for (int a = 0; a < c.n; a++) {
+                    double dx = c.x[a] - x, dy = c.y[a] - y;
+                    double d2 = dx * dx + dy * dy;
+                    if (d2 > r2 || d2 == 0) continue;
+                    double d = Math.sqrt(d2);
+                    if (dx * hx + dy * hy < d * cosSemi) continue;   // fuera de la apertura
+                    double atenuacion = tablaExp[(int) (d / pasoTabla)];
+                    double f = c.w[a] * atenuacion / d;
+                    kx += f * dx;
+                    ky += f * dy;
+                    alguna = true;
+                }
+            }
+        }
+        k[0] = kx;
+        k[1] = ky;
+        return alguna;
+    }
+
+    /**
+     * Suma vectorial K de todas las marcas a menos de radio de (x, y), en cualquier dirección
+     * (sin cono). Se usa solo al salir del hormiguero con la regla de salida "k". Devuelve false
+     * si no hay ninguna marca.
+     */
+    public boolean sumarCirculo(double x, double y, double radio, double lambdaTilde, double t, double[] k) {
+        int i0 = indice(x - radio), i1 = indice(x + radio);
+        int j0 = indice(y - radio), j1 = indice(y + radio);
         double r2 = radio * radio;
         double kx = 0, ky = 0;
         boolean alguna = false;
@@ -69,9 +129,7 @@ public final class Feromonas {
                     double d2 = dx * dx + dy * dy;
                     if (d2 > r2 || d2 == 0) continue;
                     double d = Math.sqrt(d2);
-                    if (dx * hx + dy * hy < d * cosSemi) continue;   // fuera de la apertura
-                    double atenuacion = tablaExp[(int) (d / pasoTabla)];
-                    double f = c.w[a] * atenuacion / d;
+                    double f = c.w[a] * Math.exp(-lambdaTilde * d) / d;
                     kx += f * dx;
                     ky += f * dy;
                     alguna = true;
@@ -105,6 +163,7 @@ public final class Feromonas {
         double[] w = new double[8], tMuerte = new double[8];
         int n;
         double proximaMuerte = Double.POSITIVE_INFINITY;
+        double sw, sx, sy;   // Σw, Σw·x, Σw·y de las marcas de la celda
 
         void agregar(float px, float py, float pq, double peso, float td, double tm) {
             if (n == x.length) {
@@ -118,6 +177,7 @@ public final class Feromonas {
             }
             x[n] = px; y[n] = py; q[n] = pq; tDep[n] = td; w[n] = peso; tMuerte[n] = tm;
             n++;
+            sw += peso; sx += peso * px; sy += peso * py;
             if (tm < proximaMuerte) proximaMuerte = tm;
         }
 
@@ -126,8 +186,10 @@ public final class Feromonas {
             if (proximaMuerte > t) return 0;
             int k = 0;
             double prox = Double.POSITIVE_INFINITY;
+            sw = 0; sx = 0; sy = 0;
             for (int a = 0; a < n; a++) {
                 if (tMuerte[a] <= t) continue;
+                sw += w[a]; sx += w[a] * x[a]; sy += w[a] * y[a];
                 x[k] = x[a]; y[k] = y[a]; q[k] = q[a]; tDep[k] = tDep[a]; w[k] = w[a]; tMuerte[k] = tMuerte[a];
                 if (tMuerte[k] < prox) prox = tMuerte[k];
                 k++;

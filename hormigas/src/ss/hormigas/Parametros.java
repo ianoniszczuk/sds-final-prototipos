@@ -15,6 +15,7 @@ public final class Parametros {
     public double v = 8.5;             // rapidez (cm/s)
     public double lado = 500.0;        // lado del recinto (cm); hormiguero en el centro
     public double distancia = 150.0;   // distancia hormiguero-fuente (cm)
+    public double distancia1 = Double.NaN; // distancia hormiguero-F1 (cm); si no se da, igual a distancia (punto g de la consigna)
     public double radioVision = 8.0;   // alcance del cono (cm)
     public double aperturaGrados = 45.0; // apertura total del cono (grados)
     public double corte = 1e-3;        // la marca se borra cuando I/I0 < corte
@@ -30,6 +31,12 @@ public final class Parametros {
     public boolean llegadaCirculo = true;  // true: llega si el punto está a menos del radio de visión, en cualquier dirección
     public boolean salidaAzar = true;      // true: la que vuelve sin comida sale en una dirección al azar
     public boolean entregaAzar = false;    // true: la que entrega sale en una dirección al azar (false: media vuelta, consigna)
+    public double emision = 0.0;           // M: el hormiguero emite R con intensidad M y la fuente i emite φ con q_i·M, sin decaer; 0 = no emiten
+    public double radioEmision = Double.NaN; // alcance de una emisión (cm); si no se da, ln(q·M)/λ̃: donde pesa lo que una marca fresca de calidad 1 pegada a la hormiga
+    public double alcanceOlfato = Double.NaN; // hasta qué distancia cuentan las marcas del cono (cm); si no se da, el radio de visión
+    public boolean olfatoSinCorte = false;  // true: sin límite propio; cuentan hasta donde e^(−λ̃·d) cae al corte: ln(1/corte)/λ̃
+    public boolean olfatoExacto = false;    // false: con olfato largo, las celdas a más del radio de visión se suman agregadas (Σw en su centro de pesos)
+    public boolean salidaK = false;        // true: toda salida del hormiguero es desde el centro; la explotadora sale hacia K + U[−α, α]
     public boolean t0Deposito = true;      // true: t0 = instante del depósito (consigna); false: inicio del tramo de la hormiga
 
     // De la simulación
@@ -44,6 +51,11 @@ public final class Parametros {
     /** Completa los valores que dependen de otros. */
     public void completar() {
         if (Double.isNaN(autonomia)) autonomia = Math.log(1 / corte) / lambda;
+        if (olfatoSinCorte) {
+            if (lambdaTilde <= 0) throw new IllegalArgumentException("Con λ̃ = 0 hay que dar --alcance-olfato en cm");
+            alcanceOlfato = Math.log(1 / corte) / lambdaTilde;
+        }
+        if (Double.isNaN(alcanceOlfato)) alcanceOlfato = radioVision;
     }
 
     public double q(int fuente) {
@@ -59,6 +71,7 @@ public final class Parametros {
         w.printf(l, "v %s%n", fmt(v));
         w.printf(l, "lado %s%n", fmt(lado));
         w.printf(l, "distancia %s%n", fmt(distancia));
+        if (!Double.isNaN(distancia1)) w.printf(l, "distancia1 %s%n", fmt(distancia1));
         w.printf(l, "radio_vision %s%n", fmt(radioVision));
         w.printf(l, "apertura_grados %s%n", fmt(aperturaGrados));
         w.printf(l, "corte %s%n", fmt(corte));
@@ -72,6 +85,11 @@ public final class Parametros {
         w.printf(l, "llegada %s%n", llegadaCirculo ? "circulo" : "cono");
         w.printf(l, "salida_sin_comida %s%n", salidaAzar ? "azar" : "media_vuelta");
         w.printf(l, "salida_con_comida %s%n", entregaAzar ? "azar" : "media_vuelta");
+        w.printf(l, "emision %s%n", fmt(emision));
+        w.printf(l, "radio_emision %s%n", Double.isNaN(radioEmision) ? "derivado" : fmt(radioEmision));
+        w.printf(l, "alcance_olfato %s%n", fmt(alcanceOlfato));
+        w.printf(l, "olfato_lejano %s%n", olfatoExacto || alcanceOlfato <= radioVision ? "exacto" : "agregado");
+        w.printf(l, "salida_hormiguero %s%n", salidaK ? "k" : "segun_carga");
         w.printf(l, "t0_marca %s%n", t0Deposito ? "deposito" : "inicio_tramo");
         w.printf(l, "dt %s%n", fmt(dt));
         w.printf(l, "dt2 %s%n", fmt(dt2));
@@ -81,7 +99,7 @@ public final class Parametros {
         w.printf(l, "celda %s%n", fmt(celda));
     }
 
-    private static String fmt(double x) {
+    static String fmt(double x) {
         return String.format(Locale.ROOT, "%.10g", x).replaceAll("\\.?0+(?=e|$)", "");
     }
 }

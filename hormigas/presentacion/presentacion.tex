@@ -77,6 +77,27 @@
       \end{itemize}
   \end{columns}}
 
+% Dos animaciones lado a lado. #1-#4: fotograma, video, url, pie de la primera; #5-#8: de la segunda.
+\newcommand{\dosanimaciones}[8]{%
+  \begin{columns}[t]
+    \column{0.49\textwidth}\centering
+      \ifentrega
+        \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{#1}\\[2pt]
+        {\footnotesize \href{https://#3}{\texttt{#3}}}\\[2pt]
+      \else
+        \video{\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{#1}}{videos/#2}\\[3pt]
+      \fi
+      {\small #4}
+    \column{0.49\textwidth}\centering
+      \ifentrega
+        \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{#5}\\[2pt]
+        {\footnotesize \href{https://#7}{\texttt{#7}}}\\[2pt]
+      \else
+        \video{\includegraphics[width=\textwidth,height=0.70\textheight,keepaspectratio]{#5}}{videos/#6}\\[3pt]
+      \fi
+      {\small #8}
+  \end{columns}}
+
 % Figura de resultados: grande a la izquierda, datos del caso a la derecha.
 \newcommand{\figura}[2]{%
   \begin{columns}[c]
@@ -93,9 +114,12 @@
 % Links de YouTube de las animaciones (versión de entrega). Completar al subirlas.
 \newcommand{\linkUna}{youtu.be/PENDIENTE-una-fuente}
 \newcommand{\linkA}{youtu.be/PENDIENTE-A}
-\newcommand{\linkAatr}{youtu.be/PENDIENTE-A-atrapada}
+\newcommand{\linkAatr}{youtu.be/PENDIENTE-A-de-cerca}
 \newcommand{\linkB}{youtu.be/PENDIENTE-B}
-\newcommand{\linkAcero}{youtu.be/PENDIENTE-A-sin-exploradoras}
+\newcommand{\linkAcero}{youtu.be/PENDIENTE-A-mucha-exploracion}
+\newcommand{\linkAsin}{youtu.be/PENDIENTE-A-sin-exploradoras}
+\newcommand{\linkAiguales}{youtu.be/PENDIENTE-A-fuentes-iguales}
+\newcommand{\linkArica}{youtu.be/PENDIENTE-A-fuente-64}
 
 \title[TP Final -- Hormigas]{\textquestiondown{}Cuánto conviene explorar?\\Colonia de hormigas con dos fuentes de comida}
 \subtitle{Trabajo Práctico Final}
@@ -222,42 +246,15 @@
     \draw[ar] (casa) -- node[above, font=\footnotesize]{sale} (ida);
     \draw[ar] (ida) -- node[right, font=\footnotesize, align=left]{a menos de $r_v$ de $F_i$:\\carga, media vuelta} (vuelta);
     \draw[ar] (vuelta) -- node[below, font=\footnotesize]{a menos de $r_v$ del hormiguero} (entrega);
-    \draw[ar] (entrega) -- node[left, font=\footnotesize]{media vuelta} (casa);
+    \draw[ar] (entrega) -- node[left, font=\footnotesize]{$\theta \sim U[-\pi, \pi]$} (casa);
     \node[draw, dashed, rounded corners, align=center, font=\footnotesize, fill=orange!8] (aut) at (3.6,-4.4)
       {Tramo más largo que la autonomía $T_a$: vuelve en línea recta, sin marcar;\\sin comida sale de nuevo con $\theta \sim U[-\pi, \pi]$};
   \end{tikzpicture}
 \end{frame}
 
-\begin{frame}{Feromona}
+\begin{frame}{Feromona y rastro}
   \begin{columns}[c]
-    \column{0.55\textwidth}
-      \begin{block}{Marca puntual: posición $\vect{r}_F$, tipo, calidad $q_F$, instante $t_F$}
-        \[ I_F(t) = I_0\, q_F\, e^{-\lambda (t - t_F)} \]
-        se borra si $I_F / I_0 < 1/1000$
-      \end{block}
-      \begin{itemize}\setlength\itemsep{0.5em}
-        \item Vida de una marca: $\ln(1000\, q_F)/\lambda$
-        \item Fuente más rica: marcas más fuertes y que duran más
-      \end{itemize}
-    \column{0.43\textwidth}
-      \renewcommand{\arraystretch}{1.3}
-      \begin{tabular}{lll}
-        \toprule
-        Tipo & La deja & $q_F$ \\
-        \midrule
-        $R$ (retorno) & a la ida & 1 \\
-        $\varphi$ (fuente) & a la vuelta de $F_i$ & $q_i$ \\
-        \bottomrule
-      \end{tabular}
-      \vspace{0.8em}
-
-      Una marca cada $\tau$ segundos
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Seguir un rastro}
-  \begin{columns}[c]
-    \column{0.42\textwidth}\centering
+    \column{0.40\textwidth}\centering
       \begin{tikzpicture}[scale=0.45]
         \fill[yellow!25] (0,0) -- (22.5:8) arc (22.5:-22.5:8) -- cycle;
         \draw[gray] (0,0) -- (22.5:8) arc (22.5:-22.5:8) -- cycle;
@@ -271,17 +268,29 @@
         \draw[{Stealth}-{Stealth}] (0,-1.2) -- node[below, font=\footnotesize] {$r_v$} (7.4,-4.26);
         \node[font=\footnotesize] at (8.6,0.2) {$45^\circ$};
       \end{tikzpicture}
-    \column{0.56\textwidth}
-      \[
-        \vect{K}(t) = \sum_{F \in \text{cono}} I_F(t)\, e^{-\tilde{\lambda}\, d(H,F)}\, \frac{\vect{r}_F - \vect{r}_H}{d(H,F)}
-      \]
-      \begin{itemize}\setlength\itemsep{0.6em}
-        \item Cono de visión: apertura $45^\circ$, radio $r_v$
-        \item Ida: marcas $\varphi$; vuelta: marcas $R$
-        \item $\lambda$: decaimiento en el tiempo; $\tilde{\lambda}$: atenuación con la distancia
-        \item Sin marcas en el cono: ruido $U[-\alpha, \alpha]$
+    \column{0.58\textwidth}
+      \begin{block}{Marca puntual, una cada $\tau$ segundos}
+        \[ I_F(t) = I_0\, q_F\, e^{-\lambda (t - t_F)} \]
+        $R$ a la ida ($q_F = 1$); $\varphi$ a la vuelta de $F_i$ ($q_F = q_i$)
+      \end{block}
+      \begin{block}{Dirección de la que sigue un rastro}
+        \[
+          \vect{K}(t) = \sum_{F \in \text{cono}} I_F(t)\, e^{-\tilde{\lambda}\, d(H,F)}\, \frac{\vect{r}_F - \vect{r}_H}{d(H,F)}
+        \]
+      \end{block}
+      \begin{itemize}\setlength\itemsep{0.3em}
+        \item Ida: sigue $\varphi$; vuelta: sigue $R$
+        \item Sin marcas en el cono: camina al azar
       \end{itemize}
   \end{columns}
+\end{frame}
+
+\begin{frame}{El modelo en movimiento}
+  \animacion{foto_n1000_A_q4_pe0.02_lupa}{n1000_A_q4_pe0.02_lupa.mp4}{\linkAatr}{%
+    \item 90 segundos a velocidad lenta, cerca del hormiguero
+    \item Rojo: $\varphi$; azul: $R$; naranja: exploradoras
+    \item Se sigue una hormiga: ida por $\varphi$, vuelta por $R$
+    \item Las que pierden el rastro caminan al azar}
 \end{frame}
 
 % =============================================================================
@@ -336,7 +345,7 @@
       \begin{tabular}{llll}
         \toprule
         \multicolumn{4}{l}{\textbf{Fijos}} \\
-        $N$ & 300 & $r_v$, cono & \SI{8}{cm}, $45^\circ$ \\
+        $N$ & 1000 & $r_v$, cono & \SI{8}{cm}, $45^\circ$ \\
         $v$ & \SI{8,5}{cm/s} & $\lambda$ & \SI{0,05}{s^{-1}} \\
         $L$ & \SI{5}{m} & $\tilde{\lambda}$ & \SI{0,2}{cm^{-1}} \\
         $d$ & \SI{1,5}{m} & $\alpha$ & \SI{0,3}{rad} \\
@@ -345,8 +354,8 @@
         \midrule
         \multicolumn{4}{l}{\textbf{Variables}} \\
         \multicolumn{2}{l}{Disposición} & \multicolumn{2}{l}{A (90°), B (180°)} \\
-        \multicolumn{2}{l}{$q_2$} & \multicolumn{2}{l}{1, 4, 16, 64} \\
-        \multicolumn{2}{l}{$\Pe$} & \multicolumn{2}{l}{(0); 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3} \\
+        \multicolumn{2}{l}{$q_2$} & \multicolumn{2}{l}{1, 2, 4, 8, 16, 32, 64} \\
+        \multicolumn{2}{l}{$\Pe$} & \multicolumn{2}{l}{0; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3} \\
         \midrule
         \multicolumn{4}{l}{\textbf{Simulación}: $dt = \SI{0,1}{s}$, $T_{sim} = \SI{2400}{s}$, \realizaciones{} realizaciones} \\
         \bottomrule
@@ -356,24 +365,30 @@
 
 \begin{frame}{Observables}
   \begin{columns}[c]
-    \column{0.55\textwidth}
+    \column{0.56\textwidth}
       \begin{block}{Comida acumulada}
         \[ C(t) = \sum_{\text{entregas } k,\; t_k \le t} q_{i(k)} \]
       \end{block}
-      \begin{block}{Caudal $Q$}
-        Pendiente de $C(t)$ en $[\SI{\ttrans}{s}, T_{sim}]$, por regresión lineal
+      \begin{block}{Caudal: comida que llega por unidad de tiempo}
+        \[ Q = \frac{dC}{dt} \quad \text{en el estacionario} \]
+        Se mide como la pendiente de $C(t)$ en $[\SI{\ttrans}{s}, T_{sim}]$
       \end{block}
       \begin{block}{Tiempo de viaje $T_v$}
-        Ida: hormiguero $\to$ fuente; vuelta: fuente $\to$ hormiguero\\
-        $\langle T_v \rangle$: promedio de los viajes completos en el estacionario
+        Hasta la fuente y hasta casa; $\langle T_v \rangle$ en el estacionario
       \end{block}
-    \column{0.43\textwidth}
-      \begin{itemize}\setlength\itemsep{0.8em}
-        \item Por punto: promedio sobre \realizaciones{} realizaciones
-        \item Barras de error: desvío estándar entre realizaciones
-        \item $\Pe^*$: máximo de $\langle Q \rangle$, mínimo de $\langle T_v \rangle$
-        \item Control: una sola fuente
-      \end{itemize}
+    \column{0.42\textwidth}\centering
+      \begin{tikzpicture}[scale=0.95]
+        \draw[->] (0,0)--(4.6,0) node[below left, font=\footnotesize] {$t$};
+        \draw[->] (0,0)--(0,3.2) node[left, font=\footnotesize] {$C(t)$};
+        \draw[thick, blue!70!black] plot[smooth] coordinates {(0,0) (0.9,0.05) (1.6,0.35) (2.1,0.85) (4.2,2.9)};
+        \draw[dashed, gray] (2.1,0)--(2.1,3.0);
+        \node[font=\footnotesize, gray] at (1.05,2.7) {transitorio};
+        \node[font=\footnotesize, gray] at (3.3,0.35) {estacionario};
+        \node[font=\footnotesize, blue!70!black] at (3.9,1.9) {$\sim Q\,t$};
+      \end{tikzpicture}
+
+      \vspace{0.6em}
+      {\small \realizaciones{} realizaciones por punto\\ barras de error: desvío estándar}
   \end{columns}
 \end{frame}
 
@@ -382,145 +397,101 @@
 % =============================================================================
 
 \begin{frame}{Control: una sola fuente}
-  \animacion{foto_una_fuente}{una_fuente.mp4}{\linkUna}{%
+  \animacion{foto_n1000_una_fuente}{n1000_una_fuente.mp4}{\linkUna}{%
     \item Una fuente, $q = 1$, $\Pe = 0{,}02$
     \item Rojo: $\varphi$, azul: $R$; naranja: exploradoras
-    \item Se forma un solo rastro hormiguero--fuente
+    \item Se forma el rastro hormiguero--fuente
     \item Sin nada que descubrir, explorar solo cuesta}
 \end{frame}
 
 \begin{frame}{Comida acumulada}
-  \figura{comida_A}{%
-    \item A, $q_2 = 16$, $\Pe = 0{,}01$, una realización
-    \item Transitorio: la colonia elige fuente y arma el rastro
-    \item Desde \SI{\ttrans}{s}, $C(t)$ es una recta
-    \item $Q$: pendiente del ajuste lineal}
+  \figura{n1000_comida_A}{%
+    \item A, $q_2 = 4$, $\Pe = 0{,}02$, \realizaciones{} realizaciones
+    \item Transitorio: se arman los rastros
+    \item Desde \SI{\ttrans}{s}, $C(t)$ es casi una recta
+    \item $Q$: su pendiente}
 \end{frame}
 
-\begin{frame}{\textquestiondown{}Qué fuente usa la colonia?}
-  \begin{columns}[t]
-    \column{0.49\textwidth}\centering
-      \includegraphics[width=\textwidth]{entregas_A}\\
-      \small A, $q_2 = 16$, $\Pe = 0{,}01$: se queda con $F_2$
-    \column{0.49\textwidth}\centering
-      \includegraphics[width=\textwidth]{entregas_A_atrapada}\\
-      \small A, $q_2 = 16$, $\Pe = 0{,}02$: se queda con $F_1$
-  \end{columns}
-  \vspace{0.5em}
-  \centering Mismos parámetros, otra semilla: la elección se hace en los primeros minutos y después no cambia
+\begin{frame}{Dos fuentes: disposición A}
+  \animacion{foto_n1000_A_q4_pe0.02}{n1000_A_q4_pe0.02.mp4}{\linkA}{%
+    \item A, $q_2 = 4$, $\Pe = 0{,}02$
+    \item Hay rastro a las dos fuentes durante toda la corrida
+    \item El de $F_2$ (arriba) lleva más hormigas: sus marcas pesan 4 veces más}
 \end{frame}
 
-\begin{frame}{Disposición A: la colonia elige $F_2$}
-  \animacion{foto_A_q16_pe0.02}{A_q16_pe0.02.mp4}{\linkA}{%
-    \item A, $q_2 = 16$, $\Pe = 0{,}02$
-    \item Al principio hay rastros a las dos fuentes
-    \item Las marcas de $F_2$ son 16 veces más fuertes y duran más
-    \item El rastro a $F_1$ se olvida}
-\end{frame}
-
-\begin{frame}{Disposición A: la colonia queda en $F_1$}
-  \animacion{foto_A_q16_pe0.02_atrapada}{A_q16_pe0.02_atrapada.mp4}{\linkAatr}{%
-    \item Mismos parámetros, otra semilla
-    \item El rastro a $F_1$ es corto y directo y atrae a casi todas
-    \item El de $F_2$ se desvía y lleva lejos (rojo, abajo a la izquierda)
-    \item Retroalimentación positiva: gana el rastro que se usa}
-\end{frame}
-
-\begin{frame}{Estacionario}
-  \figura{estacionario_inicio_A}{%
-    \item $Q$ ajustado desde $t_i$, relativo al de \SI{1200}{s}
-    \item Promedio sobre todos los $\Pe$ y realizaciones
-    \item Desde \SI{1200}{s} cambia a lo sumo un 7\,\% (A y B)
-    \item El desvío de $Q$ entre realizaciones es del \cvMin{} al \cvMax\,\% de la media}
+\begin{frame}{Al cambiar la calidad de $F_2$}
+  \dosanimaciones
+    {foto_n1000_A_q1_pe0.02}{n1000_A_q1_pe0.02.mp4}{\linkAiguales}{$q_2 = 1$: la mitad de las entregas viene de cada fuente}
+    {foto_n1000_A_q64_pe0.02}{n1000_A_q64_pe0.02.mp4}{\linkArica}{$q_2 = 64$: el 90\,\% viene de $F_2$}
 \end{frame}
 
 \begin{frame}{Caudal en función de $\Pe$: disposición A}
-  \figura{caudal_pe_A}{%
-    \item Escala logarítmica: $Q$ crece con $q_2$
-    \item Máximo en $\Pe = 0{,}005$--$0{,}01$
-    \item Con $\Pe = 0{,}3$, del \caidaMin{} al \caidaMax\,\% del máximo
-    \item Una fuente: $\QUcero$ con $\Pe = 0$ y $\QUmax$ con $0{,}3$}
+  \figura{n1000_caudal_pe_A_simple}{%
+    \item $Q$ crece con $q_2$ (escala logarítmica)
+    \item Para todo $q_2$: no cambia hasta $\Pe \approx 0{,}05$ y cae después
+    \item Una fuente (gris): misma forma
+    \item No hay máximo en $\Pe > 0$}
 \end{frame}
 
-\begin{frame}{Caudal relativo: disposición A}
-  \figura{caudal_rel_pe_A}{%
-    \item Cada curva dividida por su máximo
-    \item Todas caen igual, también la de una fuente
-    \item $\Pe = 0$ contra el máximo, $q_2 = 16$:\\ $\QceroA$ contra $\QoptA$}
-\end{frame}
-
-\begin{frame}{Qué fuente se usa: disposición A}
-  \figura{fraccion_f2_pe_A}{%
-    \item Fracción de las entregas que vienen de $F_2$
-    \item $q_2 = 1$: mitad y mitad, como debe ser
-    \item $q_2 = 64$: más del \fracMin\,\% para todo $\Pe$, también sin exploradoras
-    \item Las explotadoras sin rastro caminan al azar: al principio todas exploran}
+\begin{frame}{Sin exploradoras y con muchas}
+  \dosanimaciones
+    {foto_n1000_A_q4_pe0}{n1000_A_q4_pe0.mp4}{\linkAsin}{$\Pe = 0$: $Q = 20{,}2 \pm 6{,}2$. Los rastros se forman igual}
+    {foto_n1000_A_q4_pe0.3}{n1000_A_q4_pe0.3.mp4}{\linkAcero}{$\Pe = 0{,}3$: $Q = 13{,}1 \pm 2{,}9$. Menos hormigas en el rastro}
 \end{frame}
 
 \begin{frame}{Disposición B}
-  \animacion{foto_B_q16_pe0.02}{B_q16_pe0.02.mp4}{\linkB}{%
-    \item B, $q_2 = 16$, $\Pe = 0{,}02$
+  \animacion{foto_n1000_B_q4_pe0.02}{n1000_B_q4_pe0.02.mp4}{\linkB}{%
+    \item B, $q_2 = 4$, $\Pe = 0{,}02$
     \item Fuentes en sentidos opuestos: los rastros no se cruzan
-    \item Igual que en A, la colonia se queda con una}
+    \item Igual que en A, las dos quedan en uso}
 \end{frame}
 
 \begin{frame}{Caudal en función de $\Pe$: disposición B}
-  \figura{caudal_pe_B}{%
-    \item Mismo comportamiento que A
-    \item Máximo en $\Pe = 0{,}005$--$0{,}01$
-    \item $\Pe = 0$ contra el máximo, $q_2 = 16$:\\ $\QceroB$ contra $\QoptB$}
-\end{frame}
-
-\begin{frame}{Caudal relativo: disposición B}
-  \figura{caudal_rel_pe_B}{%
-    \item Cada curva dividida por su máximo
-    \item Igual que en A: explorar más de 0,05 baja el caudal}
+  \figura{n1000_caudal_pe_B_simple}{%
+    \item Mismo comportamiento que en A
+    \item La disposición no cambia la respuesta}
 \end{frame}
 
 \begin{frame}{Tiempo de viaje}
-  \figura{histograma_viaje_A}{%
-    \item A, $q_2 = 16$, $\Pe = 0{,}01$, \realizaciones{} realizaciones, estacionario
-    \item Casi todos los viajes duran cerca de $d/v = \SI{17,6}{s}$
-    \item Picos en 44 y \SI{68}{s}: dos realizaciones cuyo rastro hace un rodeo
-    \item Corte de la ida en $T_a = \SI{138}{s}$}
+  \figura{n1000_histograma_viaje_A}{%
+    \item A, $q_2 = 4$, $\Pe = 0{,}02$, en el estacionario
+    \item Pico en $d/v = \SI{17,6}{s}$: viaje directo por el rastro
+    \item Cola: hormigas que pierden el rastro y lo reencuentran
+    \item $\langle T_v \rangle = \SI{46,8}{s}$}
 \end{frame}
 
 \begin{frame}{Tiempo de viaje en función de $\Pe$: disposición A}
-  \figura{viaje_pe_A}{%
-    \item Entre 20 y \SI{40}{s} con $\Pe \le 0{,}05$
-    \item Entre 33 y \SI{50}{s} con $\Pe \ge 0{,}2$
-    \item Barras grandes: un rastro con un rodeo alarga todos los viajes de esa realización}
+  \figura{n1000_viaje_pe_A_simple}{%
+    \item Entre 40 y \SI{70}{s}, con barras grandes
+    \item No se ve dependencia con $\Pe$
+    \item No define un óptimo: usamos el caudal}
 \end{frame}
 
-\begin{frame}{Probabilidad de explorar óptima}
+\begin{frame}{Nuestra hipótesis}
   \begin{columns}[c]
-    \column{0.55\textwidth}\centering
-      \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{optimo_caudal}
-    \column{0.43\textwidth}
-      \footnotesize
-      \renewcommand{\arraystretch}{1.15}
-      \begin{tabular}{cccc}
-        \toprule
-        \multicolumn{4}{l}{\textbf{A}} \\
-        $q_2$ & $\Pe^*$ & indistinguibles & $Q$ (s$^{-1}$) \\
-        \midrule
-        \tablaOptQA
-        \midrule
-        \multicolumn{4}{l}{\textbf{B}} \\
-        \tablaOptQB
-        \bottomrule
-      \end{tabular}
-
-      \vspace{0.6em}
-      Barra: $\Pe$ a menos de un error estándar del máximo
+    \column{0.56\textwidth}
+      \begin{block}{Hipótesis}
+        Existe una probabilidad de explorar óptima mayor que cero
+      \end{block}
+      \vspace{0.4em}
+      \begin{itemize}\setlength\itemsep{0.7em}
+        \item Idea: si la colonia se queda en la fuente pobre, las exploradoras encuentran la rica
+        \item En este modelo no se observa. Dos motivos:
+        \begin{itemize}\setlength\itemsep{0.4em}
+          \item la que sigue rastros, si no ve ninguno, camina al azar: con $\Pe = 0$ la colonia igual explora
+          \item las dos fuentes están desde el inicio y la colonia no queda atrapada en la pobre
+        \end{itemize}
+      \end{itemize}
+    \column{0.42\textwidth}\centering
+      \begin{tikzpicture}[scale=0.95]
+        \draw[->] (0,0)--(4.4,0) node[below left, font=\footnotesize] {$\Pe$};
+        \draw[->] (0,0)--(0,3.1) node[left, font=\footnotesize] {$Q$};
+        \draw[thick, blue!70!black, dashed] plot[smooth] coordinates {(0,1.3) (0.8,2.4) (1.4,2.7) (2.2,2.3) (4,0.9)};
+        \draw[thick, red!70!black] plot[smooth] coordinates {(0,2.6) (0.8,2.55) (1.6,2.2) (4,1.1)};
+        \node[blue!70!black, font=\footnotesize] at (2.1,2.95) {esperado};
+        \node[red!70!black, font=\footnotesize] at (3.3,1.9) {medido};
+      \end{tikzpicture}
   \end{columns}
-\end{frame}
-
-\begin{frame}{Óptimo por tiempo de viaje}
-  \figura{optimo_viaje}{%
-    \item Mínimo de $\langle T_v \rangle$
-    \item Indistinguible entre 0,005 y 0,05 en casi todos los casos
-    \item Mismo mensaje que el caudal: explorar poco}
 \end{frame}
 
 % =============================================================================
@@ -528,12 +499,11 @@
 % =============================================================================
 
 \begin{frame}{Conclusiones}
-  \begin{itemize}\setlength\itemsep{0.8em}
-    \item El caudal es máximo con la menor exploración barrida, $\Pe^* \approx 0{,}005$--$0{,}01$, para toda calidad y las dos disposiciones
-    \item Explorar más cuesta: con $\Pe = 0{,}3$ el caudal es el \caidaMin--\caidaMax\,\% del máximo. Solo el \exitoExpMin--\exitoExpMax\,\% de las salidas de una exploradora llega a una fuente (\exitoEplMin--\exitoEplMax\,\% de una explotadora)
-    \item $\Pe^*$ no se mueve con $q_2$ ni con la disposición, dentro de la resolución del barrido
-    \item Sin exploradoras la colonia igual encuentra la fuente rica casi siempre: las explotadoras sin rastro también caminan al azar
-    \item Lo que más pesa es la elección de los primeros minutos: con los mismos parámetros, una realización usa $F_2$ y otra queda en $F_1$
+  \begin{itemize}\setlength\itemsep{1.1em}
+    \item Con este modelo no encontramos una probabilidad de explorar óptima mayor que cero: el caudal no cambia entre $\Pe = 0$ y $0{,}05$ y cae después
+    \item Vale para todas las calidades y para las dos disposiciones
+    \item El tiempo de viaje no depende de $\Pe$
+    \item No descartamos la hipótesis: con este modelo y estos parámetros no se observa. Para ponerla a prueba hace falta que la colonia pueda quedar atrapada en la fuente pobre
   \end{itemize}
 \end{frame}
 
@@ -551,9 +521,106 @@
 \section{Anexo}
 % =============================================================================
 
+\begin{frame}{Anexo: caudal con las siete calidades}
+  \begin{columns}[t]
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_caudal_pe_A}\\ \small A
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_caudal_pe_B}\\ \small B
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Anexo: tiempo de viaje con las siete calidades}
+  \begin{columns}[t]
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_viaje_pe_A}\\ \small A
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_viaje_pe_B}\\ \small B
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Anexo: caudal relativo, todas las calidades juntas}
+  \figura{n1000_caudal_colapso}{%
+    \item Cada curva dividida por su media en $\Pe \le 0{,}05$; 70 corridas por punto
+    \item A y B coinciden
+    \item Meseta de $\Pe = 0$ a $0{,}05$
+    \item Con $\Pe = 0{,}3$ se pierde un 39\,\% del caudal de $\Pe = 0$}
+\end{frame}
+
+\begin{frame}{Anexo: entregas de cada fuente en el tiempo}
+  \begin{columns}[t]
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_entregas_A_q4}\\
+      \small A, $q_2 = 4$, $\Pe = 0{,}02$
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_entregas_A_q64}\\
+      \small A, $q_2 = 64$, $\Pe = 0{,}02$
+  \end{columns}
+  \vspace{0.5em}
+  \centering Las dos fuentes mantienen entregas; la rica se lleva más cuanto mayor es $q_2$
+\end{frame}
+
+\begin{frame}{Anexo: qué fuente se usa en función de $q_2$}
+  \figura{n1000_fraccion_f2_q2}{%
+    \item Fracción de las entregas que vienen de $F_2$
+    \item $q_2 = 1$: mitad y mitad
+    \item $q_2 = 64$: 0,88 en A y 0,82 en B
+    \item Siempre por debajo del reparto proporcional a la calidad
+    \item No depende de $\Pe$}
+\end{frame}
+
+\begin{frame}{Anexo: probabilidad de explorar óptima}
+  \figura{n1000_optimo_caudal}{%
+    \item $\Pe$ del máximo de $\langle Q \rangle$, sobre $\Pe > 0$
+    \item Barra: valores a menos de un error estándar del máximo
+    \item Casi todas las barras llegan al borde inferior del rango
+    \item No depende de $q_2$ ni de la disposición}
+\end{frame}
+
+\begin{frame}{Anexo: el costo de explorar según la detección}
+  \figura{costo_explorar_barras}{%
+    \item $N = 1000$, $q_2 = 4$: se cambia cómo se detecta la feromona
+    \item De $0{,}55 \pm 0{,}09$ (cono de \SI{8}{cm}) a $0{,}96 \pm 0{,}09$ (emisión y olfato de \SI{23}{cm})
+    \item Explorar se abarata hasta no costar; en ninguna variante confirmada conviene}
+\end{frame}
+
+\begin{frame}{Anexo: por qué el modelo no muestra la hipótesis}
+  \begin{itemize}\setlength\itemsep{0.8em}
+    \item La explotadora sin rastro camina al azar: con $\Pe = 0$ la colonia igual explora
+    \item Las dos fuentes están desde $t = 0$, a la misma distancia, y no se agotan: no queda nada por descubrir
+    \item La suma vectorial pesa la calidad desde la primera marca: la colonia casi nunca queda en la fuente pobre
+    \item No conocemos la relación entre lo que emite una fuente y lo que deposita una hormiga ($M$), ni el alcance real del olfato: son los parámetros que más mueven el costo de explorar
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Anexo: fuente pobre más cerca que la rica}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+      \scriptsize\setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{lcccc}
+        \toprule
+        $\Pe$ & 0 & 0,05 & 0,1 & 0,3 \\
+        \midrule
+        $Q$ & $79 \pm 15$ & $81 \pm 22$ & $94 \pm 17$ & $53 \pm 11$ \\
+        Quedan en la pobre & 5 de 8 & 5 de 8 & 2 de 8 & 3 de 8 \\
+        \bottomrule
+      \end{tabular}
+
+      \vspace{0.4em}
+      Media $\pm$ error estándar, 8 realizaciones
+    \column{0.46\textwidth}
+      \begin{itemize}\setlength\itemsep{0.7em}
+        \item B, $F_1$ a \SI{75}{cm}, $F_2$ a \SI{150}{cm}, $q_2 = 8$; sale hacia donde hay más feromona
+        \item Sin exploradoras la colonia queda atrapada en 5 de 8
+        \item El máximo en $\Pe = 0{,}1$ no se confirma: supera a $\Pe = 0$ en 0,7 errores estándar
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Anexo: la regla de llegada}
   \figura{variantes_caudal}{%
-    \item A, $q_2 = 8$, $\Pe = 0{,}02$, \SI{3600}{s}, 5 realizaciones
+    \item Prueba previa: $N = 300$, A, $q_2 = 8$, $\Pe = 0{,}02$, \SI{3600}{s}, 5 realizaciones
     \item Llegada por cono (consigna literal): casi no hay entregas
     \item Llegada a menos de $r_v$: el caudal sube 25 veces
     \item $t_0$ del tramo en vez del depósito: no cambia nada}
@@ -561,41 +628,46 @@
 
 \begin{frame}{Anexo: paso temporal}
   \figura{dt_caudal}{%
-    \item A, $q_2 = 8$, $\Pe = 0{,}02$, \SI{2400}{s}, 10 realizaciones
+    \item Prueba previa: $N = 300$, A, $q_2 = 8$, $\Pe = 0{,}02$, \SI{2400}{s}, 10 realizaciones
     \item $\alpha \propto \sqrt{dt}$: misma difusión angular
     \item 0,05 y \SI{0,1}{s} dan lo mismo; con \SI{0,25}{s} se pierde el rastro}
 \end{frame}
 
-\begin{frame}{Anexo: estacionario, disposición B}
-  \figura{estacionario_inicio_B}{%
-    \item Mismo criterio que en A}
+\begin{frame}{Anexo: caudal en función de $q_2$}
+  \figura{n1000_caudal_q2}{%
+    \item $Q$ crece con $q_2$ en las dos disposiciones
+    \item $\Pe = 0$ y $0{,}02$ coinciden; $0{,}3$ queda por debajo}
 \end{frame}
 
-\begin{frame}{Anexo: qué fuente se usa, disposición B}
-  \figura{fraccion_f2_pe_B}{%
-    \item Fracción de entregas de $F_2$}
+\begin{frame}{Anexo: abandonos por autonomía, disposición A}
+  \figura{n1000_abandonos_pe_A}{%
+    \item Hormigas que pasan $T_a$ sin llegar y vuelven en línea recta
+    \item Suben con $\Pe$: de 3500 a 5000 por corrida
+    \item Con $\Pe = 0$ no son cero: la colonia ya explora sin exploradoras}
 \end{frame}
 
-\begin{frame}{Anexo: tiempo de viaje, disposición B}
-  \figura{viaje_pe_B}{%
-    \item Mismo comportamiento que A}
+\begin{frame}{Anexo: qué fuente se usa en función de $\Pe$}
+  \begin{columns}[t]
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_fraccion_f2_pe_A}\\ \small A
+    \column{0.49\textwidth}\centering
+      \includegraphics[width=\textwidth]{n1000_fraccion_f2_pe_B}\\ \small B
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Anexo: ida y vuelta por separado, disposición A}
   \begin{columns}[t]
     \column{0.49\textwidth}\centering
-      \includegraphics[width=\textwidth]{viaje_ida_pe_A}\\ \small Ida
+      \includegraphics[width=\textwidth]{n1000_viaje_ida_pe_A}\\ \small Ida
     \column{0.49\textwidth}\centering
-      \includegraphics[width=\textwidth]{viaje_vuelta_pe_A}\\ \small Vuelta
+      \includegraphics[width=\textwidth]{n1000_viaje_vuelta_pe_A}\\ \small Vuelta
   \end{columns}
 \end{frame}
 
-\begin{frame}{Anexo: sin exploradoras}
-  \animacion{foto_A_q16_pe0}{A_q16_pe0.mp4}{\linkAcero}{%
-    \item A, $q_2 = 16$, $\Pe = 0$
-    \item Sin rastro, las explotadoras caminan al azar
-    \item Igual encuentran las dos fuentes}
+\begin{frame}{Anexo: óptimo por tiempo de viaje}
+  \figura{n1000_optimo_viaje}{%
+    \item Mínimo de $\langle T_v \rangle$
+    \item Las barras cubren casi todo el rango: no define un óptimo}
 \end{frame}
-
 
 \end{document}

@@ -3,6 +3,7 @@
 Uso:
   python analisis/defensa_n1000.py tabla      # datos/defensa_n1000/barrido_n1000.csv (una fila por corrida)
   python analisis/defensa_n1000.py figuras    # datos/defensa_n1000/figuras/*.png
+  python analisis/defensa_n1000.py simples    # caudal y tiempo de viaje contra P_e con q2 = 1, 4, 16, 64
   python analisis/defensa_n1000.py numeros    # datos/defensa_n1000/resumen.txt (medias ± desvío por punto)
 
 Funciona con el barrido a medio correr: usa las corridas que tengan resumen.txt.
@@ -221,6 +222,15 @@ def figuras():
     print("figuras en", F.FIG)
 
 
+def simples():
+    """Las dos figuras del pizarrón con cuatro calidades, para la presentación."""
+    t = leer()
+    q2s = [1, 4, 16, 64]
+    for d in ("A", "B"):
+        F.contra_pe(t, d, "Q", F.ETQ_Q, f"caudal_pe_{d}_simple", q2s=q2s, log_y=True)
+        F.contra_pe(t, d, "tv", F.ETQ_TV, f"viaje_pe_{d}_simple", q2s=q2s, control=False)
+
+
 def numeros():
     t = leer()
     lineas = [f"# {len(t)} corridas de out/{CARPETA}; ventana [{T_TRANSITORIO:g}, {T_SIM:g}] s; media ± desvío entre semillas",
@@ -300,4 +310,4 @@ def colapso():
     print("\n".join(lineas))
 
 if __name__ == "__main__":
-    {"tabla": tabla, "figuras": figuras, "numeros": numeros, "colapso": colapso}[sys.argv[1]]()
+    {"tabla": tabla, "figuras": figuras, "simples": simples, "numeros": numeros, "colapso": colapso}[sys.argv[1]]()

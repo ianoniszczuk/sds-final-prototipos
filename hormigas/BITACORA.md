@@ -814,3 +814,536 @@ disposición.
 **No comprobado:** si la meseta baja de verdad entre 0 y 0,05 (harían falta más semillas); si
 aparece un máximo interior cuando una fuente es difícil de encontrar (lejana, o que aparece
 después); corridas de más de 2400 s; la sensibilidad a la autonomía.
+
+## 2026-12-10 (sigue) — Sondeo: ¿la forma de Q(P_e) depende de la regla de salida o de los parámetros?
+
+**Preguntas del usuario.** (1) ¿La conclusión sobre P_e cambia si se varían I₀, λ, λ̃, α, τ? Hasta
+acá no se midió: los sondeos de parámetros se hicieron todos con P_e = 0,02. (2) ¿Y si se saca la
+salida al azar y la hormiga sale siguiendo K con ruido? La variante más cercana que el motor ya
+tiene es media vuelta al entregar más ruido η en la explotadora.
+
+**Sondeo** (`analisis/sondeo_ruido.py pe`): A, N = 1000, q₂ = 4, P_e ∈ {0; 0,02; 0,1; 0,3},
+4 semillas, 2400 s. Siete variantes: media vuelta con η = 0 y con η = 0,05; salida al azar con
+los parámetros del barrido; y salida al azar con λ = 0,02, λ = 0,1, α = 0,6 y λ̃ = 0. Son 112
+corridas. I₀ no se varía porque no cambia la dinámica (`docs/DECISIONES.md` §6).
+
+**Hipótesis (escritas antes de correr).**
+1. Con media vuelta (con y sin η) el caudal es mayor que con salida al azar (del orden del
+   doble) y tampoco hay máximo interior: Q(0,3) < Q(0).
+2. Con media vuelta, la fuente minoritaria queda por debajo del 5 % en alguna semilla con
+   P_e = 0, y explorar mejora el reparto: la fracción minoritaria sube con P_e. Si en algún caso
+   explorar sirve para algo, espero que sea acá.
+3. Con salida al azar, ninguna de las cuatro variantes de parámetros cambia la forma: Q(0,02)
+   indistinguible de Q(0) y Q(0,3)/Q(0) entre 0,5 y 0,8.
+4. Con 4 semillas el error estándar de cada punto es de un 12–15 %: solo se pueden ver efectos
+   grandes.
+
+## 2026-12-10 (sigue) — Regla de salida hacia K y prueba sin autonomía
+
+**Pedido del usuario.** (1) Que al salir del hormiguero la hormiga mire las feromonas en todas
+las direcciones y salga hacia K con ruido, en lugar de al azar. (2) Probar sin autonomía: las
+perdidas siguen caminando al azar.
+
+**Regla nueva en el motor** (`--salida-hormiguero k`, apagada por defecto). En toda salida la
+hormiga parte del centro del hormiguero. La explotadora suma las marcas φ a menos de 2·r_v =
+16 cm del centro, sin cono, con los mismos pesos de K (intensidad y e^(−λ̃ d)), y sale hacia el
+ángulo de K más un ruido U[−α, α]. La exploradora, o la explotadora sin marcas a la vista, sale
+al azar. No agrega parámetros: usa r_v, λ̃ y α. El radio 2·r_v sale de que las marcas φ terminan
+donde la hormiga llega (a r_v del centro), así que con r_v solo no vería casi ninguna. Como K es
+una suma vectorial, con dos rastros a 90° y calidades parecidas K apunta entre los dos.
+
+**Caso mirado antes de barrer** (N = 1000, P_e = 0,02, 1200 s, 1 semilla, entregas en
+[600, 1200] s; corridas sueltas, no guardadas): A q₂ = 1: 14540 de F₁ y 16 de F₂; A q₂ = 4: 149
+y 3039; B q₂ = 1: 6268 y 40; B q₂ = 4: 22 y 4354. La colonia se va entera a una sola fuente, con
+muchas más entregas que con salida al azar.
+
+**Sondeo** (`analisis/sondeo_ruido.py k` y `sinaut`, 4 semillas, 2400 s, P_e ∈ {0; 0,02; 0,1;
+0,3}): regla k en A y en B con q₂ = 4; sin autonomía (`--autonomia 1e9`) con salida al azar y
+con regla k, A, q₂ = 4. Son 64 corridas. (Se achicó antes de lanzarlo, de 6 a 4 semillas y sin
+q₂ = 2, para hacer lugar a la tanda de emisión de la entrada siguiente.)
+
+**Hipótesis (escritas antes de correr, después de mirar el caso de arriba).**
+1. Con la regla k una fuente se lleva más del 95 % de las entregas en la mayoría de las corridas,
+   y Q es varias veces el de salida al azar.
+2. Con q₂ > 1 y P_e = 0 espero que en alguna semilla la colonia quede en F₁, la pobre; y que con
+   P_e > 0 eso pase menos (la fracción de F₂ sube con P_e). Si pasa, Q debería tener un máximo
+   interior, en 0,02 o 0,1. No estoy seguro de que la colonia quede atrapada en la pobre: K ya
+   pesa por calidad y puede alcanzar sin exploradoras.
+3. Sin autonomía y con salida al azar, Q cae más fuerte con P_e que con autonomía, y con
+   P_e ≥ 0,1 la deriva es menor que 1: las exploradoras perdidas se acumulan.
+4. Sin autonomía y con regla k, las perdidas son pocas con P_e bajo, así que el efecto es chico
+   ahí y grande con P_e = 0,3.
+
+## 2026-12-10 (sigue) — Resultado del sondeo de Q(P_e) con otras reglas y parámetros
+
+Tabla en `datos/sondeo_2026-12-10/tabla_pe.csv` (A, N = 1000, q₂ = 4, 4 semillas, 2400 s). Q medio
+± desvío entre semillas:
+
+| Variante | P_e = 0 | 0,02 | 0,1 | 0,3 |
+|---|---|---|---|---|
+| Media vuelta, η = 0 | 56 ± 17 | 34 ± 13 | 37 ± 5 | 18,5 ± 2,2 |
+| Media vuelta, η = 0,05 | 73 ± 13 | 59 ± 15 | 35 ± 7 | 20,5 ± 1,4 |
+| Salida al azar (barrido) | 25,6 ± 6,1 | 17,8 ± 3,3 | 14,1 ± 2,8 | 11,3 ± 3,8 |
+| Azar, λ = 0,02 | 8,8 ± 2,9 | 7,6 ± 1,5 | 10,3 ± 3,3 | 6,7 ± 1,8 |
+| Azar, λ = 0,1 | 26,3 ± 3,6 | 28,3 ± 7,3 | 24,8 ± 2,5 | 16,4 ± 3,1 |
+| Azar, α = 0,6 | 21,0 ± 1,3 | 21,6 ± 6,5 | 19,7 ± 6,4 | 15,5 ± 2,5 |
+| Azar, λ̃ = 0 | 31,9 ± 9,4 | 23,8 ± 5,0 | 27,6 ± 3,1 | 21,5 ± 2,3 |
+
+1. **Cumplida.** Con media vuelta el caudal es 2 a 3 veces el de salida al azar con P_e = 0, y
+   cae con P_e (a un tercio con 0,3). Sin máximo interior.
+2. **Cumplida a medias.** Con media vuelta y P_e = 0 la minoritaria queda en 2 % o menos en 2 de
+   4 semillas (con y sin η); con P_e ≥ 0,02 solo en 1 de 12 (η = 0) y 0 de 12 (η = 0,05).
+   Explorar mejora el reparto, pero no el caudal.
+3. **Cumplida.** Ninguna variante de parámetros muestra un máximo que salga del error. Q(0,3)/Q(0)
+   va de 0,62 a 0,76. Con λ = 0,02 el máximo aparente en 0,1 (10,3 ± 3,3 contra 8,8 ± 2,9) está
+   dentro de un desvío.
+4. Con 4 semillas, cada media tiene un error estándar de la mitad del desvío de la tabla.
+
+## 2026-12-10 (sigue) — Emisión de feromona del hormiguero y de las fuentes
+
+**Corrección del usuario.** El hormiguero y las fuentes deben emitir feromona, al menos dos
+órdenes de magnitud más intensa que las marcas de las hormigas (q_i·10² o q_i·10³), para que las
+hormigas, y en particular las exploradoras, los encuentren siguiendo K. Sugiere además un cono
+más largo que 8 cm. El motor no lo tenía: solo las hormigas dejaban marcas.
+
+**Regla en el motor** (`--emision M`, apagada por defecto; con las opciones apagadas el motor
+repite exacta la corrida `A_q1_pe0.05_s3` del barrido). El hormiguero es una marca R fija de
+intensidad I₀·M y la fuente i una marca φ fija de intensidad I₀·q_i·M, que no decaen. Entran en
+K como cualquier marca, con el factor e^(−λ̃ d) y dentro de la apertura del cono. Decisiones
+tomadas al programarla, a revisar:
+- **Alcance.** Con el cono de 8 cm la emisión no serviría, porque a 8 cm la hormiga ya llegó. La
+  emisión se ve hasta donde q·M·e^(−λ̃ d) = 1, es decir d = ln(q·M)/λ̃: 23 cm con M = 100 y q = 1,
+  30 cm con q = 4, 35 cm con M = 1000. El cono para las marcas de las hormigas sigue en 8 cm.
+  Se puede fijar a mano con `--radio-emision`.
+- **Exploradora.** Sigue ignorando las marcas de las hormigas, pero si tiene la emisión de una
+  fuente en el cono va hacia ella.
+- **Vuelta.** Toda hormiga con comida suma la emisión del hormiguero a las marcas R.
+- Agrega un parámetro, M.
+
+**Casos mirados antes de barrer** (A, q₂ = 4, N = 1000, P_e = 0,02, 1200 s, 1 semilla, entregas
+en [600, 1200] s; corridas sueltas, no guardadas). Salida al azar: 3495 entregas y 1979
+abandonos sin emisión; 5014 y 751 con M = 100; 7144 y 679 con M = 1000. Con M = 100 y sin
+autonomía: 1532 entregas. Con M = 100 y media vuelta: 14280. Con M = 100 y regla k: 15730, casi
+todas de F₂.
+
+**Sondeo** (`analisis/sondeo_ruido.py emision`, A, N = 1000, q₂ = 4, P_e ∈ {0; 0,02; 0,1; 0,3},
+4 semillas, 2400 s, 112 corridas): salida al azar con M = 100, con M = 1000 y con M = 100 y
+alcance de 60 cm; media vuelta con M = 100; regla k con M = 100; y sin autonomía con M = 100,
+con salida al azar y con media vuelta.
+
+**Hipótesis (escritas antes de correr, después de mirar los casos de arriba).**
+1. La emisión sube el caudal y baja los abandonos con las tres reglas de salida, y más con
+   M = 1000 o con alcance de 60 cm que con M = 100.
+2. Con salida al azar sigue sin haber máximo interior, pero explorar cuesta menos: Q(0,3)/Q(0)
+   mayor que 0,7 (sin emisión, 0,44 en este mismo caso).
+3. Con media vuelta o regla k la colonia tiende a una sola fuente. Si con P_e = 0 queda a veces
+   en la pobre, puede aparecer un máximo interior; no estoy seguro.
+4. Sin autonomía, aun con emisión, el caudal es menor que con autonomía y la deriva es menor que
+   1: las perdidas se acumulan más rápido de lo que la emisión las recupera.
+
+## 2026-12-10 (sigue) — Resultados: emisión, salida hacia K y sin autonomía
+
+Tablas en `datos/sondeo_2026-12-10/tabla_emision.csv`, `tabla_k.csv` y `tabla_sinaut.csv` (A salvo
+donde dice B, N = 1000, q₂ = 4, 4 semillas, 2400 s, ventana [1200, 2400] s). Q medio ± desvío
+entre semillas; la fila sin emisión de salida al azar y la de media vuelta son de `tabla_pe.csv`.
+
+| Variante | P_e = 0 | 0,02 | 0,1 | 0,3 | Q(0,3)/Q(0) |
+|---|---|---|---|---|---|
+| Azar, sin emisión | 25,6 ± 6,1 | 17,8 ± 3,3 | 14,1 ± 2,8 | 11,3 ± 3,8 | 0,44 |
+| Azar, M = 100 | 30,3 ± 3,1 | 29,2 ± 8,7 | 26,9 ± 6,0 | 20,3 ± 2,6 | 0,67 |
+| Azar, M = 1000 | 40,4 ± 6,2 | 40,6 ± 7,0 | 33,1 ± 4,8 | 22,1 ± 3,3 | 0,55 |
+| Azar, M = 100, alcance 60 cm | 37,7 ± 4,2 | 37,7 ± 6,1 | 36,3 ± 3,7 | 27,3 ± 2,0 | 0,72 |
+| Media vuelta, sin emisión | 56 ± 17 | 34 ± 13 | 37 ± 5 | 18,5 ± 2,2 | 0,33 |
+| Media vuelta, M = 100 | 68 ± 12 | 75 ± 14 | 42,8 ± 2,6 | 24,1 ± 2,6 | 0,35 |
+| Regla k, sin emisión (A) | 84 ± 29 | 61 ± 44 | 46 ± 33 | 14 ± 12 | 0,17 |
+| Regla k, sin emisión (B) | 70 ± 32 | 39 ± 29 | 38 ± 20 | 29 ± 17 | 0,41 |
+| Regla k, M = 100 | 112 ± 12 | 100 ± 8 | 72,9 ± 4,7 | 29 ± 12 | 0,26 |
+| Azar, sin autonomía | 0,2 ± 0,1 | 0,3 ± 0,5 | 2,5 ± 3,7 | 0,1 ± 0,1 | — |
+| Regla k, sin autonomía | 10 ± 20 | 9 ± 16 | 2,6 ± 4,8 | 2,3 ± 2,0 | — |
+| Azar, M = 100, sin autonomía | 5,3 ± 6,2 | 1,6 ± 2,0 | 1,6 ± 1,7 | 0,4 ± 0,4 | — |
+| Media vuelta, M = 100, sin autonomía | 50 ± 23 | 39 ± 22 | 10,6 ± 8,9 | 3,9 ± 3,5 | — |
+
+**Emisión (hipótesis de la entrada anterior).**
+1. **Cumplida.** La emisión sube el caudal con las tres reglas de salida (con P_e = 0: azar de
+   25,6 a 30,3; media vuelta de 56 a 68; regla k de 84 a 112) y más con M = 1000 (40,4) o con
+   alcance de 60 cm (37,7). Los abandonos bajan a la mitad o menos.
+2. **Cumplida a medias.** Sigue sin haber máximo interior con salida al azar. Explorar cuesta
+   menos, pero Q(0,3)/Q(0) supera 0,7 solo con alcance de 60 cm (0,72); con M = 100 da 0,67 y con
+   M = 1000, 0,55. Con alcance de 60 cm la meseta llega hasta P_e = 0,1.
+3. **No apareció el máximo.** Con regla k y emisión la colonia va entera a F₂, la rica, en las 16
+   corridas (la minoritaria aporta 6 % o menos) y nunca queda en la pobre; Q cae con P_e. Con
+   media vuelta y emisión el valor más alto está en P_e = 0,02 (75 ± 14 contra 68 ± 12), dentro
+   del error con 4 semillas.
+4. **Cumplida.** Sin autonomía el caudal se derrumba aun con emisión, y más cuanto mayor es P_e.
+
+**Regla k y sin autonomía, sin emisión (hipótesis de dos entradas atrás).**
+1. **Cumplida.** Con regla k la minoritaria aporta 1 % o menos en 26 de 32 corridas, y con P_e = 0
+   el caudal es unas 3 veces el de salida al azar. El desvío entre semillas es grande (35–70 %).
+2. **A medias.** En B con P_e = 0, 1 de 4 semillas quedó en F₁, la pobre (fracción media de F₂
+   0,75); en A, ninguna. El caudal igual cae con P_e: no hay máximo interior.
+3. **Cumplida, y más fuerte de lo esperado.** Sin autonomía y con salida al azar el caudal es
+   ≈ 0,2 incluso con P_e = 0 (83 entregas en 1200 s contra 9626 con autonomía): no son solo las
+   exploradoras, también las explotadoras que pierden el rastro quedan caminando al azar.
+4. **No cumplida.** Con regla k y sin autonomía el caudal también se derrumba con P_e bajo
+   (10 ± 20).
+
+**Lectura.**
+- En ninguna de las 13 variantes de las dos tandas aparece un máximo interior de Q(P_e) que salga
+  del error. El resultado "explorar no conviene cuando las dos fuentes están desde el inicio" no
+  depende de la regla de salida, de la emisión, ni de λ, λ̃ o α.
+- La emisión hace lo que se buscaba (más caudal, menos perdidas, explorar más barato), pero no
+  crea un beneficio de explorar: con 1000 hormigas las dos fuentes se encuentran en segundos.
+- La autonomía es necesaria en este modelo: sin ella no hay rastro estable.
+- Regla k con emisión es la variante de mayor caudal (112 con P_e = 0) y la única donde la
+  calidad decide a qué fuente va la colonia. Es lo opuesto a mantener caudal en las dos fuentes.
+
+**No comprobado:** todo esto con q₂ = 4 y 4 semillas; B solo con regla k sin emisión; N = 300
+con emisión; τ; emisión con alcance mayor que 60 cm.
+
+## 2026-12-10 (sigue) — Cono de olfato sin el corte a 8 cm
+
+**Pedido del grupo.** Que la hormiga huela más lejos que 8 cm: sacar el límite del cono y dejar que
+la distancia la limite solo el decaimiento e^(−λ̃·d), y que las fuentes que caen en el cono pesen
+en la decisión. Buscar una optimización para que las corridas sigan siendo viables.
+
+**Qué se programó** (`--alcance-olfato R|corte`, apagado por defecto).
+- Se separa el alcance del olfato (hasta dónde cuentan las marcas del cono) del radio de visión
+  (8 cm), que sigue siendo la distancia de llegada a la fuente y al hormiguero. La apertura del
+  cono no cambia (45°).
+- Con `corte` no hay un límite propio: una marca cuenta mientras e^(−λ̃·d) supere el mismo corte
+  de 1/1000 que ya se usa para borrar marcas viejas, es decir hasta ln(1000)/λ̃ = 34,5 cm. No
+  agrega un parámetro. Con un número, el alcance es ese (se prueba también 23 cm, donde
+  e^(−λ̃·d) = 0,01).
+- La emisión de una fuente o del hormiguero se ve con el mismo criterio: hasta el alcance del
+  olfato más ln(q·M)/λ̃ (con M = 100: 57,6 cm para q = 1 y 64,5 cm para q = 4).
+- Optimización, sin cambiar el modelo: `Feromonas.sumar` descarta celdas enteras que quedan fuera
+  del cono antes de recorrer sus marcas.
+
+**Verificación.** Con la opción apagada, `eventos.txt` y `estados.txt` de A, q₂ = 1, P_e = 0,05,
+semilla 3 son idénticos byte a byte a los de `out/barrido_n1000/A_q1_pe0.05_s3/`. El descarte de
+celdas bajó el tiempo de esa corrida de 61 s a 30 s (la primera medida es del barrido, con las 10
+CPU ocupadas, así que la ganancia real es menor).
+
+**Costo medido** (A, N = 1000, q₂ = 4, P_e = 0,02, salida al azar, M = 100, 600 s simulados, una
+semilla, tres corridas a la vez): 10,0 s con 8 cm, 26,7 s con 23 cm, 53,8 s con 34,5 cm. Unas 5
+veces más: no hace falta bajar N.
+
+**Caso mirado antes de barrer** (esas mismas tres corridas, sin animación): entregas en 600 s
+3768, 3015 y 5494; de F₁ 1332, 557 y 2367. Es una semilla y está en el transitorio: no dice nada
+todavía.
+
+**Sondeo** (tanda `olfato` de `analisis/sondeo_ruido.py`): A, N = 1000, q₂ = 4, P_e ∈ {0; 0,02;
+0,1; 0,3}, 4 semillas, 2400 s. Variantes: salida al azar sin emisión con olfato 34,5 cm; salida al
+azar con M = 100 y olfato 23 cm; ídem con 34,5 cm; media vuelta con M = 100 y olfato 34,5 cm. Se
+comparan contra las mismas variantes con 8 cm (`tabla_pe.csv` y `tabla_emision.csv`). La regla k
+queda afuera por tiempo (con 8 cm ya tardaba 16 min por corrida).
+
+**Hipótesis (escritas antes de correr).**
+1. Con salida al azar, el olfato largo sube el caudal y baja los abandonos respecto de 8 cm, con y
+   sin emisión: una hormiga engancha un rastro desde más lejos.
+2. La fracción de F₂ sube: las marcas de F₂ pesan 4 veces más y ahora se huelen desde más lejos,
+   así que más hormigas se pasan al rastro rico cerca del hormiguero.
+3. Explorar sigue sin convenir: Q(P_e) no tiene un máximo interior que salga del error. Si aparece
+   alguno, lo espero en media vuelta con emisión, donde con 8 cm el valor más alto fue P_e = 0,02.
+4. Riesgo: con el cono largo K promedia marcas lejanas de otros rastros o de hormigas perdidas y
+   el seguimiento puede empeorar (más abandonos). Si pasa, se verá más con 34,5 cm que con 23 cm.
+
+## 2026-12-10 (sigue) — Suma agregada por celda para el olfato largo
+
+El sondeo anterior se detuvo a los 11 minutos con 10 de 64 corridas terminadas (7 a 10 min cada
+una; el total iba a ser de alrededor de una hora y media). Se agregó una optimización.
+
+**Qué es.** Con olfato largo, las celdas del cell index method (2 cm) cuyas marcas están todas a
+más del radio de visión (8 cm) se suman como una sola marca de peso Σw ubicada en el centro de
+pesos de la celda. Las celdas cercanas se siguen sumando marca por marca. Es una aproximación
+(`--olfato-lejano agregado`, por defecto cuando el olfato supera el radio de visión; `exacto` la
+apaga). Sin olfato largo no se usa: la corrida de control sigue idéntica byte a byte a la de
+`out/barrido_n1000/A_q1_pe0.05_s3/`.
+
+**Validación** (A, N = 1000, q₂ = 4, P_e = 0,02, media vuelta, M = 100, olfato 34,5 cm, 600 s, una
+semilla; en la misma corrida se calculó K de las dos formas en cada paso): sobre 5.231.864 sumas,
+la dirección de K difiere en promedio 0,0005 rad y a lo sumo 0,39 rad; en 73 una ve marcas y la
+otra no. Tiempo de esa corrida: 332 s exacta y 135 s agregada, con la máquina ocupada.
+
+**Qué queda.** Las 10 corridas exactas terminadas se guardaron como
+`out/sondeo_ruido/exacto_olf_*` para comparar; el sondeo se relanza entero con la suma agregada.
+Las hipótesis de la entrada anterior no cambian.
+
+## 2026-12-11 — Hipótesis del grupo, mecanismo y régimen con trampa
+
+**Qué dijo el grupo (2026-12-10, noche).** La hipótesis es que Q(P_e) tiene un máximo interior
+(el valor exacto no importa; la intuición era 10–20 %). El beneficio de explorar que se espera es
+**escapar de la fuente pobre**: la colonia queda en F₁ y las exploradoras permiten pasar a F₂. Si
+el máximo no aparece, la conclusión no descarta la hipótesis: dice que con este modelo de
+detección (cono, alcance fijo, relación desconocida entre la emisión de la fuente y la de las
+hormigas) y estos parámetros no se observa.
+
+**Lectura de las tablas que ya hay** (`datos/sondeo_2026-12-10/tabla_pe.csv`, `tabla_k.csv`,
+`tabla_emision.csv`; N = 1000, q₂ = 4, 4 semillas por punto). Ese beneficio solo puede existir si
+la colonia se concentra en una fuente y a veces es la pobre:
+- Con salida al azar la colonia se reparte entre las dos fuentes: no hay trampa de la que escapar.
+- Con regla k sin emisión y P_e = 0, quedó en F₁ 1 corrida de 8 (B, semilla 1); con emisión,
+  0 de 4. Con las fuentes a la misma distancia y desde t = 0, las marcas de F₂ pesan q₂ veces más
+  y la rica gana casi siempre la carrera inicial: no queda nada que la exploración pueda corregir.
+- Con regla k y P_e = 0,3 pasa lo contrario de lo esperado: 4 de 8 corridas sin emisión terminan
+  en F₁. No comprobado por qué (estimo: las exploradoras ensucian el campo de marcas R y φ).
+
+**Régimen que se prueba.** La fuente pobre más cerca que la rica (punto g de la consigna, opcional):
+disposición B, F₁ a 75 cm y F₂ a 150 cm, regla k, sin emisión, N = 1000. Cambio en el motor:
+`--distancia1` (distancia de F₁; por defecto igual a `--distancia`). No cambia el modelo y con la
+opción sin usar las corridas tienen que salir idénticas.
+
+**Hipótesis (escritas antes de correr).**
+1. Con P_e = 0 la colonia queda en F₁ (la cercana y pobre) en la mayoría de las semillas con
+   q₂ = 4, y menos veces con q₂ = 16 y 64.
+2. Pasar a F₂ multiplica el caudal por q₂·(d₁/d₂) = q₂/2 como mucho. Con q₂ = 4 la ganancia (×2)
+   no compensa el costo de explorar medido antes (Q cae 35 % con P_e = 0,1 en regla k): no espero
+   máximo interior. Con q₂ = 16 o 64, si hay trampa, sí lo espero.
+3. Si aparece el máximo, la P_e* baja al subir q₂: hace falta menos exploradoras para que las
+   marcas de F₂ (peso q₂) le ganen a las de F₁ en la salida del hormiguero.
+4. Riesgo: que con q₂ ≥ 16 la rica gane igual desde el arranque y no haya trampa, y con q₂ = 4
+   haya trampa pero no convenga escapar. En ese caso no hay máximo en ningún q₂.
+
+## 2026-12-11 — Resultados del sondeo con olfato largo
+
+64 corridas (A, N = 1000, q₂ = 4, 4 semillas, 2400 s, ventana [1200, 2400] s), con la suma agregada.
+Tabla: `datos/sondeo_2026-12-10/tabla_olfato.csv`. Las filas de 8 cm son de `tabla_pe.csv` y
+`tabla_emision.csv`. Caudal Q, media ± desvío entre semillas:
+
+| Variante | Olfato | P_e = 0 | 0,02 | 0,1 | 0,3 |
+|---|---|---|---|---|---|
+| Azar, sin emisión | 8 cm | 25,6 ± 6,1 | 17,8 ± 3,3 | 14,1 ± 2,8 | 11,3 ± 3,8 |
+| Azar, sin emisión | 34,5 cm | 23,0 ± 7,7 | 23,7 ± 10,3 | 15,0 ± 4,5 | 18,0 ± 5,0 |
+| Azar, M = 100 | 8 cm | 30,3 ± 3,1 | 29,2 ± 8,7 | 26,9 ± 6,0 | 20,3 ± 2,6 |
+| Azar, M = 100 | 23 cm | 28,6 ± 4,7 | 34,0 ± 3,4 | 32,1 ± 2,0 | 25,2 ± 4,4 |
+| Azar, M = 100 | 34,5 cm | 25,8 ± 3,9 | 31,0 ± 10,4 | 33,6 ± 14,0 | 26,0 ± 5,4 |
+| Media vuelta, M = 100 | 8 cm | 68,0 ± 12,2 | 74,8 ± 13,6 | 42,8 ± 2,6 | 24,1 ± 2,6 |
+| Media vuelta, M = 100 | 34,5 cm | 82,9 ± 12,6 | 70,3 ± 18,9 | 46,3 ± 9,7 | 28,8 ± 2,8 |
+
+Abandonos en la ventana, azar con M = 100: 1807, 2754, 2800, 4061 con 8 cm; 1911, 1424, 1884,
+2924 con 23 cm; 3081, 2067, 1618, 2749 con 34,5 cm. Fracción de F₂ con olfato largo: entre 0,50 y
+0,79 según la variante, sin orden claro.
+
+**Contraste con las hipótesis.**
+1. **A medias.** Con salida al azar el caudal sube para P_e > 0 (con M = 100 y 23 cm: 34,0 contra
+   29,2 y 32,1 contra 26,9), pero con P_e = 0 no sube (28,6 y 25,8 contra 30,3). Los abandonos
+   bajan con P_e > 0 y con P_e = 0 no (con 34,5 cm suben de 1807 a 3081).
+2. **No cumplida.** La fracción de F₂ no sube.
+3. **En duda, y al revés de lo que esperaba.** En media vuelta el caudal cae con P_e y el indicio
+   de máximo que había con 8 cm desapareció. En cambio, en las dos variantes de salida al azar
+   con emisión y olfato largo el valor más alto queda en P_e = 0,02–0,1 y no en 0: con 23 cm,
+   34,0 ± 3,4 contra 28,6 ± 4,7. Con 4 semillas la diferencia es de unos 2 errores estándar: es
+   un indicio, no un resultado.
+4. **Cumplida en parte.** Con 34,5 cm el desvío entre semillas es mayor que con 23 cm (10–14
+   contra 2–5) y con P_e = 0 hay más abandonos.
+
+**Suma exacta contra agregada** (salida al azar sin emisión, 34,5 cm, mismas semillas; las exactas
+son las 10 de `out/sondeo_ruido/exacto_olf_*`, medidas con `medir` de `sondeo_ruido.py`):
+P_e = 0, Q = 26,4; 19,6; 20,1; 25,8 (media 23,0) exacta contra 28,0; 14,2; 30,7; 19,1 (media 23,0)
+agregada. P_e = 0,02, media 19,9 exacta contra 23,7 agregada. Compatibles dentro del desvío entre
+semillas; la corrida no coincide semilla a semilla porque el sistema es caótico.
+
+**Lectura.** Es la primera vez que aparece un indicio de P_e óptimo mayor que cero, y aparece
+donde tiene sentido: con olfato largo y emisión la exploradora huele la fuente desde 58–65 cm, así
+que explorar es barato, y sin exploradoras la colonia pierde algo. Falta confirmarlo.
+
+**Tiempos.** Salida al azar: 3 a 5 min por corrida. Media vuelta: 5 a 28 min, más cuanto menor P_e.
+
+**Siguiente paso: confirmación** (tanda `olfato_conf`). Salida al azar, M = 100, olfato 23 cm (la
+más barata y la de menor desvío), 10 semillas, P_e ∈ {0; 0,02; 0,05; 0,1; 0,3}.
+**Hipótesis (antes de correr):** si el máximo es real, con 10 semillas Q(0,02–0,1) supera a Q(0)
+en más de 2 errores estándar y Q(0,05) queda entre los más altos. Si es ruido, las medias de
+P_e = 0 a 0,1 se acercan a menos de un error estándar. No tengo una apuesta firme: le doy algo
+más de chance a que haya una meseta ancha con un máximo débil (10–20 %) que a un máximo nítido.
+
+**No comprobado:** q₂ distinto de 4, disposición B, regla k con olfato largo, N distinto de 1000.
+
+## 2026-12-11 (sigue) — Confirmación con 10 semillas: el indicio de máximo era ruido
+
+Salida al azar, M = 100, olfato 23 cm, A, N = 1000, q₂ = 4, 10 semillas, 2400 s. Tabla:
+`datos/sondeo_2026-12-10/tabla_olfato_conf.csv` (las semillas 1 a 4 son las del sondeo anterior).
+
+| P_e | 0 | 0,02 | 0,05 | 0,1 | 0,3 |
+|---|---|---|---|---|---|
+| Q medio ± error estándar | 33,3 ± 2,3 | 29,7 ± 2,8 | 26,9 ± 1,9 | 32,0 ± 1,9 | 25,5 ± 0,9 |
+| Mediana | 34,7 | 31,6 | 26,6 | 33,0 | 25,9 |
+| Abandonos | 1617 | 2428 | 2574 | 2046 | 3030 |
+
+**Contraste.** El máximo no se confirmó. Con 10 semillas el valor más alto es P_e = 0 (33,3); las
+semillas 5 a 10 de P_e = 0 dieron 22, 40, 37, 40, 39 y 40, contra 22, 32, 29 y 32 de las primeras
+cuatro. P_e = 0, 0,02 y 0,1 son indistinguibles (diferencias de 1 error estándar o menos); 0,05
+queda 2,2 errores estándar por debajo de 0 y 0,3 queda 3,2 por debajo. Se cumplió la alternativa
+"es ruido": hay una meseta de P_e = 0 a 0,1 y una caída en 0,3.
+
+**Lectura.** El olfato largo con emisión abarata explorar (con 8 cm y sin emisión, Q(0,1)/Q(0) era
+0,55; acá es 0,96) pero no lo vuelve conveniente. La conclusión sigue en pie: con las dos fuentes
+presentes desde el inicio no hay P_e óptimo mayor que cero. El bajón en 0,05 entre dos valores
+altos no tiene explicación y puede ser ruido también.
+
+**No comprobado:** lo mismo con 34,5 cm (allí el indicio estaba en P_e = 0,1, con desvío 14) y con
+otros q₂.
+
+## 2026-12-11 (sigue) — Análisis extra (costo de explorar) y resultado del régimen con trampa
+
+**Análisis extra.** `analisis/costo_explorar.py` calcula R(P_e) = Q(P_e)/Q(0) para las 18 variantes
+de los sondeos (N = 1000, q₂ = 4; 4 semillas, salvo azar con M = 100 y olfato 23 cm, que tiene 10).
+Tabla: `datos/sondeo_2026-12-10/costo_explorar.csv`. Figuras: `presentacion/figuras/costo_explorar.png`
+y `costo_explorar_barras.png`. Con salida al azar, R(0,1) va de 0,55 ± 0,09 (base) a 0,96 ± 0,09
+(M = 100 y olfato 23 cm, 10 semillas). Superan 1 solo dos variantes de 4 semillas, por un error
+estándar: M = 100 con olfato 34,5 cm (1,30 ± 0,29) y λ = 0,02 s⁻¹ (1,17 ± 0,27). No confirmadas.
+
+**Régimen con trampa.** Regla k, B, F₁ a 75 cm y F₂ a 150 cm, N = 1000, sin emisión, 2400 s,
+ventana [1200, 2400] s. Motor con `--distancia1` (control: sin la opción, `eventos.txt`,
+`estados.txt` y `estatico.txt` idénticos byte a byte a los del motor anterior en B, N = 300,
+q₂ = 4, P_e = 0,05, semilla 3, 200 s). Script: `analisis/sondeo_trampa.py`. Tabla:
+`datos/sondeo_2026-12-11/tabla_trampa.csv`.
+
+El sondeo **quedó incompleto**: se cortó a los 30 minutos por pedido del grupo, con 33 corridas
+terminadas de 57, entre 1 y 3 semillas por punto. Una corrida (q₂ = 4, P_e = 0, semilla 3) quedó
+dañada porque dos tandas la escribieron a la vez; está apartada y no se cuenta.
+
+| q₂ | P_e = 0 | 0,02 | 0,05 | 0,1 | 0,2 | 0,3 |
+|---|---|---|---|---|---|---|
+| 4: Q por semilla | 104; 66 | 54; 49; 30 | 94; 76 | 60; 31; 31 | 18; 19; 20 | 12; 33; 13 |
+| 4: corridas en F₁ | 1 de 2 | 2 de 3 | 0 de 2 | 2 de 3 | 3 de 3 | 2 de 3 |
+| 8: Q por semilla | 66 | 152; 45 | 190; 41 | 89; 151 | 88; 20 | 76; 15 |
+| 8: corridas en F₁ | 1 de 1 | 0 de 2 | 1 de 2 | 0 de 2 | 1 de 2 | 1 de 2 |
+
+Con P_e = 0: q₂ = 16, Q = 378; 100; 271 y q₂ = 64, Q = 1392; 1885; 1736, las 6 en F₂.
+
+**Contraste con las hipótesis de la entrada "Hipótesis del grupo…".**
+1. **Cumplida, con pocos datos.** Con P_e = 0 la colonia quedó en F₁ en 1 de 2 corridas con
+   q₂ = 4 y en 1 de 1 con q₂ = 8; con q₂ = 16 y 64, en 0 de 6. Es el primer régimen con trampa.
+2. **Sin decidir.** Con q₂ = 4 no se ve un máximo (medias 85; 44; 85; 41; 19; 20). Con q₂ = 8
+   las medias son 66; 99; 115; 120; 54; 45: el valor más alto está en P_e = 0,05–0,1. Con 1 o 2
+   semillas por punto y desvíos de 40 a 100 no se puede distinguir de ruido. Es un indicio y
+   nada más, igual que el del olfato de 23 cm, que con 10 semillas desapareció.
+3. **No se puede evaluar.**
+4. **El riesgo se cumplió en parte:** con q₂ ≥ 16 no hay trampa.
+- No previsto: con P_e ≥ 0,2 la colonia termina en F₁ en 7 de 10 corridas. Explorar mucho no saca
+  a la colonia de la fuente pobre: la deja ahí. No comprobado por qué.
+
+**No comprobado:** todo el régimen con trampa con más semillas; otra distancia de F₁; regla k con
+emisión u olfato largo en este régimen; disposición A.
+
+**Documentos.** Conclusión y guía de defensa en `docs/HIPOTESIS_Y_CONCLUSION.md`. Diapositivas
+nuevas en `presentacion/presentacion.tex` (hipótesis, análisis extra, por qué el modelo no la
+muestra) y conclusiones reescritas. La presentación sigue con los números del barrido de N = 300
+en el resto de las diapositivas.
+
+## 2026-12-11 (sigue) — Confirmación del indicio con q₂ = 8 y la fuente pobre más cerca
+
+**Qué se corre.** Regla k, B, F₁ a 75 cm y F₂ a 150 cm, N = 1000, q₂ = 8, sin emisión, 2400 s,
+P_e ∈ {0; 0,05; 0,1; 0,3}, semillas 1 a 8 (25 corridas nuevas; las 7 ya terminadas se reusan).
+`analisis/sondeo_trampa.py --q2 8 --pe 0 0.05 0.1 0.3 --semillas 8`.
+
+**Criterio, fijado antes de correr.** El máximo se da por confirmado si Q(0,05) o Q(0,1) supera a
+Q(0) en más de 2 errores estándar (error combinado de las dos medias). Si no, queda como indicio.
+
+**Hipótesis (antes de correr).**
+1. Con P_e = 0 la colonia queda en F₁ en más de la mitad de las semillas, con Q ≈ 66 en esas.
+2. Con P_e = 0,05 y 0,1 queda en F₁ en menos semillas que con P_e = 0, y la media de Q es mayor.
+3. Con P_e = 0,3 la media de Q es menor que con 0,05 y 0,1.
+4. No tengo una apuesta firme sobre si la diferencia pasa los 2 errores estándar: el desvío entre
+   semillas con regla k fue de 40 a 100 y con 8 semillas el error de cada media ronda 15 a 35.
+
+## 2026-12-11 (sigue) — Resultado de la confirmación con q₂ = 8: el máximo no se confirma
+
+Regla k, B, F₁ a 75 cm y F₂ a 150 cm, N = 1000, q₂ = 8, 8 semillas, 2400 s. Tabla:
+`datos/sondeo_2026-12-11/tabla_trampa.csv` (58 corridas en total; las de esta entrada son las de
+q₂ = 8 con P_e = 0; 0,05; 0,1 y 0,3).
+
+| P_e | 0 | 0,05 | 0,1 | 0,3 |
+|---|---|---|---|---|
+| Q medio ± error estándar | 79 ± 15 | 81 ± 22 | 94 ± 17 | 53 ± 11 |
+| Mediana | 66 | 43 | 97 | 72 |
+| Corridas que quedan en F₁ | 5 de 8 | 5 de 8 | 2 de 8 | 3 de 8 |
+| Q de las que quedan en F₁ | 18 a 66 | 41 a 44 | 31 y 32 | 15 a 21 |
+| Q de las que van a F₂ | 76 a 152 | 76 a 190 | 74 a 153 | 72 a 77 |
+
+**Criterio.** No se cumple: Q(0,1) supera a Q(0) en 0,7 errores estándar y Q(0,05) en 0,1. El
+máximo **no se confirma**; el valor más alto sigue en P_e = 0,1 pero es indistinguible de P_e = 0.
+
+**Hipótesis.**
+1. **Cumplida.** Con P_e = 0 la colonia queda en F₁ en 5 de 8 semillas; cuatro de ellas con
+   Q = 65–66 y una con 18.
+2. **A medias.** Con P_e = 0,1 quedan en F₁ 2 de 8 y la media es mayor (94 contra 79); con
+   P_e = 0,05 quedan 5 de 8 y la media es igual (81). Con 8 semillas, 2 de 8 contra 5 de 8 no es
+   una diferencia significativa.
+3. **Cumplida.** Con P_e = 0,3 la media es 53.
+4. Se cumplió el temor: el error de cada media es de 11 a 22 y no alcanza para separar.
+
+**Lectura.** Se ven los dos efectos que pide el mecanismo, uno contra el otro. Explorar ayuda a
+elegir: con P_e = 0,1 menos corridas quedan en la fuente pobre. Y explorar cuesta en cualquiera de
+los dos estados: una colonia atrapada en F₁ entrega 66 sin exploradoras, 42 con P_e = 0,05, 31 con
+0,1 y 15 a 21 con 0,3; una colonia en F₂ baja a 72–77 con P_e = 0,3. Con q₂ = 8 la ganancia de
+escapar y el costo quedan del mismo tamaño que el desvío entre semillas.
+
+**No comprobado:** más semillas (para separar 94 de 79 con este desvío harían falta del orden de
+70 por punto: diferencia de 15, desvío de unos 45, 2 errores estándar); q₂ entre 8 y 16; otra distancia de F₁.
+
+## 2026-12-11 (sigue) — Limpieza del motor y presentación pasada a N = 1000
+
+**Motor.** Sin cambios de comportamiento: comentarios al día (regla de llegada y de salida en la
+descripción del ciclo, opciones nuevas en `Main`), `--distancia1` en la ayuda, un formateador de
+números en lugar de dos. Se recompiló con `./build.sh` y se borró `out/classes_d1`;
+`analisis/sondeo_trampa.py` usa ahora `scripts/run_sim.sh` como los demás.
+**Control:** `eventos.txt`, `estados.txt` y `estatico.txt` idénticos byte a byte a los del motor
+anterior en cuatro corridas de 300 s con N = 300 (base; salida al azar con M = 100 y olfato 23 cm;
+regla k; η = 0,05 con llegada por cono y t₀ del tramo), y `eventos.txt` idéntico en una de 200 s
+con `--distancia1 75`. La validación de la suma agregada (`-Dhormigas.validar=true`) se dejó.
+
+**Presentación.** `presentacion/presentacion.tex` usaba las figuras y los números del barrido de
+N = 300 con media vuelta. Se pasó al barrido de N = 1000 con salida al azar
+(`datos/defensa_n1000/`): tabla de parámetros, ciclo de la hormiga, resultados y anexo. Las figuras
+se copiaron a `presentacion/figuras/n1000_*.png` desde `datos/defensa_n1000/figuras/`; las
+animaciones son las `n1000_*` que ya estaban. Cada número de las diapositivas nuevas sale de
+`datos/defensa_n1000/resumen.txt` o `agrupado.txt`. Quedan con N = 300, y lo dicen, las dos
+pruebas previas del anexo (regla de llegada y paso temporal).
+
+**Queda viejo:** `docs/guia_oral/` (números, reparto de páginas y guion son del barrido de
+N = 300) y `presentacion/numeros.tex` (solo se usan de ahí la cantidad de realizaciones y los
+tiempos). Los links de YouTube de las animaciones siguen pendientes.
+
+## 2026-12-11 (sigue) — Guía oral pasada a N = 1000
+
+`docs/guia_oral/` usaba los números, las figuras y el reparto de páginas del barrido de N = 300.
+Se reescribieron `resumen.tex` (resumen, reparto y guion con las páginas de la presentación
+nueva) y `resultados.tex` (figuras `n1000_*`, números de `datos/defensa_n1000/resumen.txt` y
+`agrupado.txt`), y se agregó la sección "La hipótesis del grupo y el análisis extra" con lo de
+`docs/HIPOTESIS_Y_CONCLUSION.md`. En `guia_oral.tex` el modelo y la tabla de parámetros dicen
+N = 1000 y salida al azar, con la tabla de Q/N de `DECISIONES.md` §13; las pruebas previas de la
+regla de llegada y de sensibilidad quedan marcadas como hechas con N = 300. En `preguntas.tex`
+se actualizaron las respuestas sobre transitorio, barras de error, tiempos y óptimo, y se
+agregaron las de la hipótesis. La guía ya no usa los números de N = 300 de
+`presentacion/numeros.tex`.
+
+**Propuesto y sin confirmar por el grupo:** el reparto María 15–26, Ian 27–35 (antes 15–24 y
+25–34). **Lectura no comprobada** que figura en `teoria.tex`: que la suma vectorial lineal
+equivale al caso n = 1 de Deneubourg y por eso no concentra.
+
+## 2026-12-11 (sigue) — Presentación simplificada
+
+**Pedido del usuario:** la presentación era demasiado compleja y mostraba pocas animaciones;
+tienen que estar sí o sí los cuatro gráficos del pizarrón.
+
+**Cuerpo (29 páginas, 22 diapositivas con contenido).** Quedan los cuatro gráficos del pizarrón:
+C(t), Q contra P_e (A y B), histograma de T_v y ⟨T_v⟩ contra P_e. Las curvas contra P_e del cuerpo
+muestran cuatro calidades (q₂ = 1, 4, 16, 64) en lugar de siete: figuras `*_simple` de
+`analisis/defensa_n1000.py simples`, con los mismos datos de `barrido_n1000.csv`. Feromona y
+rastro pasaron a una sola diapositiva, la animación de cerca va apenas se explica el modelo, y
+Observables dice Q = dC/dt en el estacionario.
+
+**Animaciones: de 5 a 8 videos en el cuerpo.** Dos nuevas (`analisis/videos_n1000.py generales`,
+1200 s, semilla 1, A, P_e = 0,02): q₂ = 1 y q₂ = 64, lado a lado. La de P_e = 0 salió del anexo y
+va al lado de la de P_e = 0,3. Los porcentajes de esas diapositivas (mitad y mitad; 90 %) son las
+medias del barrido (`resumen.txt`: 0,500 y 0,895), no medidas sobre esos videos.
+
+**Al anexo:** caudal relativo agrupado, entregas por fuente, fracción de F₂, óptimo, costo de
+explorar según la detección, por qué no aparece la hipótesis, las curvas con las siete calidades
+y una diapositiva nueva con la tabla del régimen con la fuente pobre más cerca.
+
+**Guía oral:** reparto y guion con las páginas nuevas (propuesta: Mauro 1–14, María 15–21, Ian
+22–29), dos preguntas nuevas (qué es Q; si se puede sacar la autonomía, con los datos de
+`tabla_sinaut.csv`). Se sacó de `teoria.tex` la lectura no comprobada sobre Deneubourg que
+mencionaba la entrada anterior. Los links de YouTube pendientes ahora son ocho.

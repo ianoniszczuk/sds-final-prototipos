@@ -35,6 +35,8 @@ CASOS = {
     "n1000_A_q4_pe0.02": dict(disposicion="A", q2=4, pe=0.02, semilla=1),
     "n1000_A_q4_pe0.3": dict(disposicion="A", q2=4, pe=0.3, semilla=1),
     "n1000_B_q4_pe0.02": dict(disposicion="B", q2=4, pe=0.02, semilla=1),
+    "n1000_A_q1_pe0.02": dict(disposicion="A", q2=1, pe=0.02, semilla=1),
+    "n1000_A_q64_pe0.02": dict(disposicion="A", q2=64, pe=0.02, semilla=1),
 }
 
 

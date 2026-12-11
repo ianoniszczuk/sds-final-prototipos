@@ -5,15 +5,16 @@
 
 \begin{pregunta}{¿Por qué agregaron la regla de llegada si no estaba en el pizarrón?}
 Porque con la llegada ``cuando entra en el cono'' el modelo casi no trae comida: $Q = 0{,}94 \pm 0{,}18$
-contra $25 \pm 14$ (5 semillas, A, $q_2 = 8$, $\Pe = 0{,}02$). Las hormigas llegan de costado y siguen
+contra $25 \pm 14$ (prueba previa con $N = 300$, 5 semillas, A, $q_2 = 8$, $\Pe = 0{,}02$). Las hormigas llegan de costado y siguen
 de largo. Lo mostramos en el anexo. El pizarrón no definía cuándo se llega, porque las fuentes no
 tienen radio; usamos el único largo que ya estaba en el modelo, el radio de visión.
 \end{pregunta}
 
 \begin{pregunta}{¿Por qué la autonomía? ¿No es otro parámetro?}
-Sin una regla de regreso, una exploradora que no encuentra comida camina para siempre:
-encontrar un punto con un sensor de 8 cm en 25 m$^2$ lleva del orden de una hora. Las exploradoras se
-acumulan perdidas y no hay estacionario. El valor no es libre: $T_a = \ln(1000)/\lambda$, el tiempo en
+Sin una regla de regreso, una hormiga que no encuentra comida camina para siempre:
+encontrar un punto con un sensor de 8 cm en 25 m$^2$ lleva del orden de una hora. Lo probamos con
+$N = 1000$: sin autonomía el caudal se derrumba a $0{,}2$ aun con $\Pe = 0$ (\texttt{tabla\_sinaut.csv}),
+porque también las explotadoras que pierden el rastro quedan caminando al azar. El valor no es libre: $T_a = \ln(1000)/\lambda$, el tiempo en
 que se borran las marcas $R$ que dejó al salir. Volver en línea recta imita la integración de camino de
 las hormigas reales.
 \end{pregunta}
@@ -21,7 +22,8 @@ las hormigas reales.
 \begin{pregunta}{¿Qué pasa si una explotadora no ve ninguna marca?}
 Camina con el mismo ruido que una exploradora hasta ver alguna. Esto hace que, aun con $\Pe = 0$,
 haya algo de exploración: al principio, cuando todavía no hay rastros, y cuando una hormiga pierde el
-rastro. Por eso $\Pe = 0$ no significa ``nadie explora nunca''.
+rastro. Por eso $\Pe = 0$ no significa ``nadie explora nunca''. Es el primer supuesto que cambiaríamos
+para poner a prueba la hipótesis: que la explotadora sin rastro vuelva al hormiguero.
 \end{pregunta}
 
 \begin{pregunta}{¿Por qué las marcas de la fuente rica son más fuertes?}
@@ -38,8 +40,9 @@ constante, y el corte es $I/I_0$. Cualquier $I_0$ da la misma dinámica.
 Con escalas (tabla de parámetros): $\lambda$ para que un rastro usado sobreviva entre pasadas y uno
 abandonado se olvide en minutos; $\alpha$ para que la exploradora pueda llegar a las fuentes dentro de
 su autonomía ($\sqrt{4 D T_a} \approx 3{,}6$ m $> d$); $\tau$ para tener unas dos marcas por rastro en el
-cono; $\tilde\lambda$ para que mande lo cercano. Un sondeo de $\lambda$ y $\alpha$ con 4 semillas no
-mostró otro régimen.
+cono; $\tilde\lambda$ para que mande lo cercano. Con $N = 1000$ y $q_2 = 4$ probamos $\lambda = 0{,}02$ y
+$0{,}1$, $\alpha = 0{,}6$ y $\tilde\lambda = 0$ (4 semillas): cambian cuánto cuesta explorar, no la conclusión
+(figura del análisis extra).
 \end{pregunta}
 
 \begin{pregunta}{¿Por qué el ruido es por paso? ¿No depende de $dt$?}
@@ -58,8 +61,17 @@ sacan cuando vencen.
 \end{pregunta}
 
 \begin{pregunta}{¿Cuántas marcas hay? ¿Cuánto tarda una corrida?}
-Del orden de $10^5$ marcas vivas (\texttt{resumen.txt} de cada corrida). Una hora simulada tarda entre
-10 y 70 s en un núcleo, según cuántas hormigas estén en los rastros.
+El máximo de marcas vivas está en \texttt{resumen.txt} de cada corrida. Con $N = 1000$, una corrida de
+2400 s tarda del orden de un minuto con la máquina ocupada (61 s medidos en A, $q_2 = 1$,
+$\Pe = 0{,}05$); con olfato largo, de 3 a 5 minutos, y con la regla k, hasta 16.
+\end{pregunta}
+
+\begin{pregunta}{¿Qué opciones tiene el motor que no son del modelo de la consigna?}
+Emisión de las fuentes y del hormiguero (\texttt{--emision}), olfato más largo que el radio de visión
+(\texttt{--alcance-olfato}), salida hacia la suma de feromona (\texttt{--salida-hormiguero k}), ruido al
+seguir el rastro (\texttt{--eta}) y distancia propia de $F_1$ (\texttt{--distancia1}). Todas están
+apagadas por defecto y el barrido principal no las usa: son las del análisis extra. Con cada una
+apagada, la salida del motor es idéntica byte a byte a la de antes de agregarla.
 \end{pregunta}
 
 \begin{pregunta}{¿Cómo evitan evaluar una exponencial por marca?}
@@ -70,23 +82,42 @@ El factor $e^{-\tilde\lambda d}$ sale de una tabla.
 
 \subsection{Sobre los observables y el análisis}
 
+\begin{pregunta}{¿$Q$ es $dC/dt$ o la comida por unidad de tiempo?}
+Las dos cosas: son lo mismo. $C(t)$ es la comida acumulada (cada entrega suma la calidad de su
+fuente) y $Q = dC/dt$ es la comida que llega por unidad de tiempo. En el estacionario $C(t) \simeq Q\,t$
+más una constante, así que $Q$ se mide como la pendiente de la regresión lineal de $C(t)$ en
+$[\ttrans, \tsim]$ s. Es lo mismo que $\Delta C/\Delta t$ en la ventana, pero usa todos los puntos.
+\end{pregunta}
+
+\begin{pregunta}{La autonomía parece poco fiel. ¿Se puede sacar?}
+No es la media vuelta (esa es al cargar en la fuente). La autonomía dice: si un tramo dura más de
+$T_a = 138$ s, la hormiga vuelve en línea recta al hormiguero sin marcar. Sin ella el modelo no
+funciona: con $N = 1000$, $q_2 = 4$ y salida al azar el caudal baja de $25{,}6 \pm 6{,}1$ a
+$0{,}2 \pm 0{,}1$ con $\Pe = 0$ (4 semillas; \texttt{tabla\_pe.csv} y \texttt{tabla\_sinaut.csv}). El
+recinto es de 25 m$^2$ y el sensor ve 8 cm: una hormiga perdida casi nunca reencuentra un rastro.
+$T_a$ no es un parámetro libre: es lo que dura una marca $R$ de calidad 1; pasado ese tiempo, el
+rastro propio de vuelta ya se borró.
+\end{pregunta}
+
 \begin{pregunta}{¿Cómo eligieron el transitorio?}
-Ajustamos $Q$ empezando en distintos $t_i$ y miramos desde cuándo deja de depender de $t_i$ (figura del
-estacionario). Desde \ttrans{} s cambia a lo sumo un 7\,\%, mucho menos que el desvío entre
-realizaciones (\cvMin{} a \cvMax\,\% de la media). Con $q_2 = 64$ todavía sube un poco.
+Mirando $C(t)$: desde \ttrans{} s es casi una recta. Lo controlamos comparando $Q$ de la segunda mitad
+de la ventana con el de la primera: mediana 1,07 (percentiles 10--90: 0,84 a 1,41). El caudal todavía
+sube un poco; no es un estacionario estricto, y lo decimos. Ese 7\,\% es chico frente al desvío entre
+realizaciones (23\,\%) y afecta igual a todos los $\Pe$.
 \end{pregunta}
 
 \begin{pregunta}{¿Las barras de error qué son?}
 El desvío estándar de $Q$ (o de $\langle T_v \rangle$) entre las \realizaciones{} realizaciones de cada
 punto. Para decir que dos valores de $\Pe$ son indistinguibles usamos el error del promedio,
-desvío$/\sqrt{n}$.
+desvío$/\sqrt{n}$. En la figura agrupada y en el análisis extra las barras son errores estándar.
 \end{pregunta}
 
-\begin{pregunta}{¿Por qué las barras son tan grandes?}
-Porque cada realización ``elige'' fuente en los primeros minutos y después no cambia (diapositiva 18:
-mismos parámetros, una semilla da $Q = 101$ y otra $Q = 6$). Además la forma del rastro cambia de una
-realización a otra: un rodeo alarga todos los viajes. Es una propiedad del sistema (realimentación
-positiva, biestabilidad), no ruido de medición. Con más realizaciones baja el error del promedio, no el desvío.
+\begin{pregunta}{¿Por qué las barras son grandes?}
+Porque la forma de los rastros cambia de una realización a otra: un rodeo alarga todos los viajes de
+esa corrida. Es una propiedad del sistema (realimentación positiva), no ruido de medición. Con
+$N = 1000$ y salida al azar el desvío relativo es de 23\,\% (mediana); con $N = 300$ y media vuelta era
+de 17 a 89\,\%, porque además cada realización se quedaba con una fuente distinta. Con más
+realizaciones baja el error del promedio, no el desvío.
 \end{pregunta}
 
 \begin{pregunta}{¿Qué $T_v$ usaron, ida o vuelta?}
@@ -95,10 +126,46 @@ los viajes completos; una ida que termina en abandono no es un viaje.
 \end{pregunta}
 
 \begin{pregunta}{¿$Q$ y $T_v$ dan el mismo óptimo?}
-Los dos apuntan a explorar poco. Por caudal el máximo está en 0,005--0,01; por tiempo de viaje los
-valores entre 0,005 y 0,05 no se distinguen. $\langle T_v \rangle$ mide qué tan rectos son los rastros,
+Por caudal hay una meseta entre 0 y 0,05. Por tiempo de viaje no se distingue ningún valor: las
+barras cubren casi todo el rango. $\langle T_v \rangle$ mide qué tan rectos son los rastros,
 no cuánta comida llega: no distingue la fuente rica de la pobre, y no cuenta las idas que terminan
 sin comida. Por eso el criterio principal es el caudal.
+\end{pregunta}
+
+\subsection{Sobre la hipótesis y la conclusión}
+
+\begin{pregunta}{Entonces la hipótesis es falsa.}
+No lo podemos decir. Es falsa \emph{en este modelo}. El modelo tiene al menos tres supuestos que sacan
+el beneficio de explorar antes de empezar (la explotadora sin rastro explora, las fuentes se conocen
+desde $t = 0$, la calidad pesa desde la primera marca), y ninguno viene de una medición del sistema real.
+\end{pregunta}
+
+\begin{pregunta}{¿No es una conclusión hecha a medida para salvar la hipótesis?}
+Las hipótesis se escribieron en la bitácora antes de cada corrida, y ahí figura que no se cumplieron.
+Dos veces apareció un indicio de máximo con pocas realizaciones; las dos veces lo repetimos con más y
+lo reportamos como no confirmado. No afirmamos que el máximo exista; afirmamos qué haría falta para verlo.
+\end{pregunta}
+
+\begin{pregunta}{¿Qué cambiarían primero para ponerla a prueba?}
+Una regla y el escenario: que la explotadora sin rastro vuelva al hormiguero en lugar de caminar al
+azar (así $\Pe = 0$ sería de verdad ``sin exploración''), y que la fuente rica esté más lejos que la
+pobre o aparezca más tarde. Lo segundo ya lo empezamos: con la pobre a la mitad de distancia, la
+colonia queda atrapada en 5 de 8 realizaciones sin exploradoras.
+\end{pregunta}
+
+\begin{pregunta}{¿Por qué miran $Q(\Pe)/Q(0)$ y no $\Pe^*$ contra el parámetro?}
+Porque $\Pe^*$ está en el borde (0) en casi todas las variantes y no se mueve. El cociente muestra
+cuánto falta para que deje de estarlo.
+\end{pregunta}
+
+\begin{pregunta}{¿Cuánto valen 4 realizaciones?}
+Sirven para ver diferencias grandes (0,55 contra 0,96). No sirven para afirmar un máximo de
+10--20\,\%: lo comprobamos con el caso del olfato de 23 cm, que con 4 daba 1,12 y con 10 dio 0,96.
+\end{pregunta}
+
+\begin{pregunta}{¿Cuántas realizaciones harían falta para confirmar el indicio de $q_2 = 8$?}
+La diferencia es de 15 ($94$ contra $79$) y el desvío entre realizaciones ronda 45. Para que sean 2
+errores estándar hacen falta unas 70 por punto. Es una estimación nuestra, no una corrida.
 \end{pregunta}
 
 \subsection{Preguntas ``de examen''}
